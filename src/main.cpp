@@ -21,6 +21,7 @@ void setup() {
     WiFi.mode(WIFI_AP);
     WiFi.softAP("Cloud2USB");
   }
+  configTzTime("CET-1CEST,M3.5.0,M10.5.0/3", "pool.ntp.org");  // heure NTP, heure de Paris
   MDNS.begin(WiFi.getHostname());
   startWeb();
   ArduinoOTA.setMdnsEnabled(false);  // mDNS déjà lancé par le réseau

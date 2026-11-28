@@ -63,6 +63,8 @@ Les fichiers de broderie sont déposés en FTP ou téléchargés depuis emblibra
 
 ## À faire
 - Page web : afficher l'état de la carte SD au démarrage (présente / absente), jusqu'ici seulement envoyé au port série (retiré).
+- Revoir la première configuration Wi-Fi : après la connexion à la box, l'adresse IP de l'appareil n'est pas connue.
+- Ajouter une remise à zéro : effacer le Wi-Fi et les réglages, puis redémarrer.
 
 ## Étapes
 1. Wi-Fi + page web de réglages.

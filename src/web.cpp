@@ -26,7 +26,9 @@ static String page(const String &tab, const String &body, bool refresh = false) 
        ".m.on{border:3px solid #2e9e3e;padding:12px 2px}</style>"
        "<svg style=display:none><symbol id=u viewBox='0 0 24 24'><path d='M12 2v16M12 14l-5-3V8M12 11l5-3V6'/><circle cx=12 cy=20 r=2 /><circle cx=7 cy=7 r=1.5 /><rect x=15.5 y=3 width=3 height=3 /></symbol>"
        "<symbol id=d viewBox='0 0 24 24'><path d='M3 6h6l2 2h10v11H3z'/></symbol>"
-       "<symbol id=y viewBox='0 0 24 24'><path d='M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3M18 3v4h-4M6 21v-4h4'/></symbol></svg><h1>Cloud2USB</h1><nav>";
+       "<symbol id=y viewBox='0 0 24 24'><path d='M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3M18 3v4h-4M6 21v-4h4'/></symbol></svg><h1>Cloud2USB</h1>";
+  if (!cardOk()) h += "<p style=color:red>Erreur carte Micro SD</p>";
+  h += "<nav>";
   for (auto t : {std::make_pair("/", "Accueil"), std::make_pair("/reglage", "Réglage"), std::make_pair("/wifi", "WiFi")})
     h += String("<a href=") + t.first + (tab == t.first ? " class=on>" : ">") + t.second + "</a>";
   return h + "</nav>" + body;
@@ -63,6 +65,10 @@ static void pageSettings() {
     "<p><button>Enregistrer</button></p></form>"
     "<h2>Expert</h2><form method=post action=/emb/journal><p>Journal détaillé (Cloud2USB/journal.txt) : " + String(embJournal() ? "activé" : "désactivé") +
     " <button>" + (embJournal() ? "Désactiver" : "Activer") + "</button></p></form>";
+  time_t t = time(nullptr);
+  char d[32] = "non synchronisée";
+  if (t > 1700000000) strftime(d, sizeof d, "%d/%m/%Y %H:%M:%S", localtime(&t));
+  h = "<h2>Heure</h2><p>" + String(d) + "</p>" + h;
   server.send(200, "text/html; charset=utf-8", page("/reglage", h));
 }
 
