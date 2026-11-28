@@ -19,18 +19,32 @@ static String page(const String &tab, const String &body, bool refresh = false) 
   String h = "<!doctype html><meta name=viewport content='width=device-width'><title>Cloud2USB</title>";
   if (refresh) h += "<meta http-equiv=refresh content=2>";
   h += "<style>nav{display:flex;gap:4px}nav a{flex:1;text-align:center;padding:8px;background:#ddd;color:#000;text-decoration:none;border-radius:6px}"
-       "nav a.on{background:#1565c0;color:#fff}</style><h1>Cloud2USB</h1><nav>";
+       "nav a.on{background:#1565c0;color:#fff}"
+       "svg{width:36px;height:36px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}"
+       ".g{color:#2e9e3e}.x{color:#999;stroke-width:1.3}.s{width:20px;height:20px}.o{color:#999}"
+       ".b{display:flex;gap:24px}.m svg{margin-bottom:8px}.m{flex:1;max-width:220px;background:none;border:1px solid #bbb;border-radius:12px;padding:14px 4px;font-size:1.1em}"
+       ".m.on{border:3px solid #2e9e3e;padding:12px 2px}</style>"
+       "<svg style=display:none><symbol id=u viewBox='0 0 24 24'><path d='M12 2v16M12 14l-5-3V8M12 11l5-3V6'/><circle cx=12 cy=20 r=2 /><circle cx=7 cy=7 r=1.5 /><rect x=15.5 y=3 width=3 height=3 /></symbol>"
+       "<symbol id=d viewBox='0 0 24 24'><path d='M3 6h6l2 2h10v11H3z'/></symbol>"
+       "<symbol id=y viewBox='0 0 24 24'><path d='M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3M18 3v4h-4M6 21v-4h4'/></symbol></svg><h1>Cloud2USB</h1><nav>";
   for (auto t : {std::make_pair("/", "Accueil"), std::make_pair("/reglage", "Réglage"), std::make_pair("/wifi", "WiFi")})
     h += String("<a href=") + t.first + (tab == t.first ? " class=on>" : ">") + t.second + "</a>";
   return h + "</nav>" + body;
 }
 
+// icône verte ou grise
+static String ico(const char *id, bool on) { return String("<svg class=") + (on ? "g" : "x") + "><use href=#" + id + "></svg>"; }
+
 static void pageHome() {
   bool idle = embState() == EmbState::Idle, usb = mode() == Mode::USB;
-  String h = "<p>" + String(usb ? "Mode USB (Téléchargement et FTP inactif)" : "Mode WIFI (USB inactif / Téléchargement et FTP actif)") + "</p>";
-  if (idle) h += "<form method=post action=/mode><p><button>Passer en mode " + String(usb ? "WiFi" : "USB") + "</button></p></form>";
-  h += "<p>FTP (mode WiFi) : ftp://" + String(WiFi.getHostname()) + ".local, anonyme</p>";
-  if (idle) h += "<form method=post action=/emb/start><p><button" + String(usb ? " disabled" : "") + ">Télécharger les nouveaux achats</button></p></form>";
+  String h = "<p>Choisir le mode :</p>";
+  String off = idle ? "" : " disabled";
+  h += "<form method=post action=/mode><p class=b><button name=m value=usb title='Mode USB' class='m" + String(usb ? " on'" : "'") + off + ">" + ico("u", true) + ico("d", false) + ico("y", false) + "<br>Mode USB</button>"
+       "<button name=m value=wifi title='Mode WiFi' class='m" + String(usb ? "'" : " on'") + off + ">" + ico("u", false) + ico("d", true) + ico("y", true) + "<br>Mode WiFi</button></p></form>";
+  String c = usb ? "x s" : "g s", p = usb ? "<p class=o>" : "<p>";
+  h += p + "<svg class='" + c + "'><use href=#d></svg> FTP :<br>ftp://" + String(WiFi.getHostname()) + ".local<br>authentification anonyme</p>";
+  h += p + "<svg class='" + c + "'><use href=#y></svg> Télécharger les achats :</p>";
+  if (idle) h += "<form method=post action=/emb/start><p><button" + String(usb ? " disabled" : "") + ">Démarrer</button></p></form>";
   if (embState() == EmbState::WaitCode)
     h += "<form method=post action=/emb/code><p>Code reçu<br><input name=code inputmode=numeric autocomplete=one-time-code></p>"
          "<p><button>Valider</button></p></form>";
@@ -66,7 +80,7 @@ static void pageWifi() {
     "<p>IP<br><input class=ip name=ip value=" + WiFi.localIP().toString() + "></p>"
     "<p>Masque<br><input class=ip name=mask value=" + WiFi.subnetMask().toString() + "></p>"
     "<p>Passerelle (et DNS)<br><input class=ip name=gw value=" + WiFi.gatewayIP().toString() + "></p>"
-    "<p><button>Enregistrer et redémarrer</button></p></form>"
+    "<p><button>Enregistrer</button></p></form>"
     "<script>function f(){for(const e of document.querySelectorAll('.ip'))e.disabled=!st.checked}f()</script>"));
 }
 
@@ -117,13 +131,14 @@ static void saveAndRestart() {
   ESP.restart();
 }
 
-static void toggleMode() {
-  if (embState() == EmbState::Idle) setMode(mode() == Mode::USB ? Mode::Network : Mode::USB);  // jamais pendant un téléchargement
+static void setModePage() {
+  Mode m = server.arg("m") == "wifi" ? Mode::Network : Mode::USB;
+  if (embState() == EmbState::Idle && m != mode()) setMode(m);  // jamais pendant un téléchargement
   home();
 }
 
 void startWeb() {
-  server.on("/mode", HTTP_POST, toggleMode);
+  server.on("/mode", HTTP_POST, setModePage);
   server.on("/", HTTP_GET, pageHome);
   server.on("/reglage", HTTP_GET, pageSettings);
   server.on("/wifi", HTTP_GET, pageWifi);
