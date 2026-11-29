@@ -13,7 +13,7 @@ static bool ok;
 
 static bool mountCard() {
 #ifdef SD_NATIVE
-  CARD.setPins(7, 9, 8);  // CLK D8, CMD D10, DAT0 D9 (XIAO) ; DAT3 relié au 3,3 V
+  CARD.setPins(8, 9, 7);  // CLK D9, CMD D10, DAT0 D8 (XIAO) ; DAT3 relié au 3,3 V
   return CARD.begin("/sd", true);
 #else
   return SD.begin(10, SPI);

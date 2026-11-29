@@ -2,6 +2,7 @@
 #include "settings.h"
 #include "storage.h"
 #include "emb.h"
+#include "sdtest.h"
 #include <WebServer.h>
 #include <WiFi.h>
 #include <esp_wifi.h>
@@ -64,12 +65,14 @@ static void pageSettings() {
     "<p>Depuis (AAAA-MM-JJ, avancé à chaque téléchargement)<br><input name=since value=\"" + esc(settings.since) + "\"></p>"
     "<p><button>Enregistrer</button></p></form>"
     "<h2>Expert</h2><form method=post action=/emb/journal><p>Journal détaillé (Cloud2USB/journal.txt) : " + String(embJournal() ? "activé" : "désactivé") +
-    " <button>" + (embJournal() ? "Désactiver" : "Activer") + "</button></p></form>";
+    " <button>" + (embJournal() ? "Désactiver" : "Activer") + "</button></p></form>"
+    "<form method=post action=/sdtest><p>Test de la carte SD (8 Mo, mode WiFi) : <button" + (mode() == Mode::USB || sdTestRunning() ? " disabled" : "") + ">Lancer</button></p></form>"
+    "<p>" + esc(sdTestStatus()) + "</p>";
   time_t t = time(nullptr);
   char d[32] = "non synchronisée";
   if (t > 1700000000) strftime(d, sizeof d, "%d/%m/%Y %H:%M:%S", localtime(&t));
   h = "<h2>Heure</h2><p>" + String(d) + "</p>" + h;
-  server.send(200, "text/html; charset=utf-8", page("/reglage", h));
+  server.send(200, "text/html; charset=utf-8", page("/reglage", h, sdTestRunning()));
 }
 
 static void pageWifi() {
@@ -108,8 +111,13 @@ static void embSave() {
 }
 
 static void embStartPage() {
-  if (mode() == Mode::Network) embStart();
+  if (mode() == Mode::Network && !sdTestRunning()) embStart();
   home();
+}
+
+static void sdTestPage() {
+  if (mode() == Mode::Network && embState() == EmbState::Idle) sdTestStart();
+  back("/reglage");
 }
 
 static void embJournalPage() {
@@ -139,7 +147,7 @@ static void saveAndRestart() {
 
 static void setModePage() {
   Mode m = server.arg("m") == "wifi" ? Mode::Network : Mode::USB;
-  if (embState() == EmbState::Idle && m != mode()) setMode(m);  // jamais pendant un téléchargement
+  if (embState() == EmbState::Idle && !sdTestRunning() && m != mode()) setMode(m);  // jamais pendant un téléchargement ou un test
   home();
 }
 
@@ -153,6 +161,7 @@ void startWeb() {
   server.on("/emb/start", HTTP_POST, embStartPage);
   server.on("/emb/code", HTTP_POST, embCodePage);
   server.on("/emb/journal", HTTP_POST, embJournalPage);
+  server.on("/sdtest", HTTP_POST, sdTestPage);
   server.begin();
 }
 
