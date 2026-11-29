@@ -3,6 +3,7 @@
 #include "storage.h"
 #include "emb.h"
 #include "sdtest.h"
+#include "mail.h"
 #include <WebServer.h>
 #include <WiFi.h>
 #include <esp_wifi.h>
@@ -63,9 +64,14 @@ static void pageSettings() {
     "<p>E-mail<br><input name=email type=email value=\"" + esc(settings.email) + "\"></p>"
     "<p>Adresse du site (vide = " + String(EMB_SITE) + ")<br><input name=site placeholder=\"" + EMB_SITE + "\" value=\"" + esc(settings.site) + "\"></p>"
     "<p>Depuis (AAAA-MM-JJ, avancé à chaque téléchargement)<br><input name=since value=\"" + esc(settings.since) + "\"></p>"
-    "<p>Boîte Gmail recevant le code (vide = code saisi à la main)<br><input name=mailuser type=email value=\"" + esc(settings.mailUser) + "\"></p>"
-    "<p>Mot de passe d'application Gmail (vide = inchangé)<br><input name=mailpass type=password></p>"
     "<p><button>Enregistrer</button></p></form>"
+    "<h2>E-mail</h2><form method=post action=/mail/save>"
+    "<p>Serveur IMAP (ex. imap.gmx.net)<br><input name=imap value=\"" + esc(settings.imap) + "\"></p>"
+    "<p>Boîte mail recevant le code (vide = code saisi à la main)<br><input name=mailuser type=email value=\"" + esc(settings.mailUser) + "\"></p>"
+    "<p>Mot de passe de la boîte (vide = inchangé)<br><input name=mailpass type=password></p>"
+    "<p><button>Enregistrer</button></p></form>"
+    "<form method=post action=/mail/check><p>Connexion à la boîte : <button" + (mailCheckRunning() ? " disabled" : "") + ">Vérifier</button></p></form>"
+    "<p>" + esc(mailCheckStatus()) + "</p>"
     "<h2>Expert</h2><form method=post action=/emb/journal><p>Journal détaillé (Cloud2USB/journal.txt) : " + String(embJournal() ? "activé" : "désactivé") +
     " <button>" + (embJournal() ? "Désactiver" : "Activer") + "</button></p></form>"
     "<form method=post action=/sdtest><p>Test de la carte SD (8 Mo, mode WiFi) : <button" + (mode() == Mode::USB || sdTestRunning() ? " disabled" : "") + ">Lancer</button></p></form>"
@@ -76,7 +82,7 @@ static void pageSettings() {
   h = "<h2>Heure</h2><p>" + String(d) + "</p>"
     "<h2>Mode</h2><form method=post action=/usbreturn><p>Retour en mode USB après (minutes sans activité en mode WiFi, 0 = jamais)<br>"
     "<input name=min type=number min=0 max=999 value=" + String(settings.usbReturn) + "> <button>Enregistrer</button></p></form>" + h;
-  server.send(200, "text/html; charset=utf-8", page("/reglage", h, sdTestRunning()));
+  server.send(200, "text/html; charset=utf-8", page("/reglage", h, sdTestRunning() || mailCheckRunning()));
 }
 
 static void pageWifi() {
@@ -110,10 +116,23 @@ static void embSave() {
     settings.email = server.arg("email");
     settings.site = server.arg("site");
     settings.since = server.arg("since");
+    saveSettings();
+  }
+  back("/reglage");
+}
+
+static void mailSave() {
+  if (embState() == EmbState::Idle && !mailCheckRunning()) {  // sinon boîte en cours de lecture
+    settings.imap = server.arg("imap");
     settings.mailUser = server.arg("mailuser");
     if (server.arg("mailpass").length()) settings.mailPass = server.arg("mailpass");
     saveSettings();
   }
+  back("/reglage");
+}
+
+static void mailCheckPage() {
+  if (embState() == EmbState::Idle) mailCheckStart();
   back("/reglage");
 }
 
@@ -174,6 +193,8 @@ void startWeb() {
   server.on("/emb/start", HTTP_POST, embStartPage);
   server.on("/emb/code", HTTP_POST, embCodePage);
   server.on("/emb/journal", HTTP_POST, embJournalPage);
+  server.on("/mail/save", HTTP_POST, mailSave);
+  server.on("/mail/check", HTTP_POST, mailCheckPage);
   server.on("/sdtest", HTTP_POST, sdTestPage);
   server.on("/usbreturn", HTTP_POST, usbReturnPage);
   server.begin();

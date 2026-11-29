@@ -1,5 +1,7 @@
 #include "mail.h"
+#include "settings.h"
 #include <NetworkClientSecure.h>
+#include <mutex>
 
 struct Imap {
   NetworkClientSecure c;
@@ -25,12 +27,12 @@ struct Imap {
   }
 
   // Connexion et boîte de réception ouverte ; renvoie la réponse de SELECT, ou ""
-  String open(const String &user, const String &pass) {
+  String open() {
     c.setInsecure();
     c.setTimeout(10000);
-    if (log) log->print("\n===== IMAP imap.gmail.com\n");
-    if (!c.connect("imap.gmail.com", 993) || !line().startsWith("* OK")) return "";
-    if (send("LOGIN \"" + user + "\" \"" + pass + "\"", "LOGIN \"" + user + "\" ***").isEmpty()) return "";
+    if (log) log->print("\n===== IMAP " + settings.imap + "\n");
+    if (!c.connect(settings.imap.c_str(), 993) || !line().startsWith("* OK")) return "";
+    if (send("LOGIN \"" + settings.mailUser + "\" \"" + settings.mailPass + "\"", "LOGIN \"" + settings.mailUser + "\" ***").isEmpty()) return "";
     return send("SELECT INBOX");
   }
 
@@ -39,16 +41,16 @@ struct Imap {
   }
 };
 
-uint32_t mailNext(const String &user, const String &pass, Print *log) {
+uint32_t mailNext(Print *log) {
   Imap m{{}, log};
-  String r = m.open(user, pass);
+  String r = m.open();
   int i = r.indexOf("[UIDNEXT ");
   return i < 0 ? 0 : r.substring(i + 9).toInt();
 }
 
-String mailCode(const String &user, const String &pass, uint32_t from, Print *log) {
+String mailCode(uint32_t from, Print *log) {
   Imap m{{}, log};
-  if (m.open(user, pass).isEmpty()) return "";
+  if (m.open().isEmpty()) return "";
   String r = m.send("UID SEARCH UID " + String(from) + ":* SUBJECT \"is your code\"");
   int i = r.indexOf("* SEARCH");
   if (i < 0) return "";
@@ -63,4 +65,36 @@ String mailCode(const String &user, const String &pass, uint32_t from, Print *lo
   for (char d : c)
     if (!isdigit(d)) return "";
   return c;
+}
+
+static std::mutex mtx;
+static bool running;
+static String status;
+
+static void check(void *) {
+  String r = mailNext(nullptr) ? "connexion réussie" : "échec (serveur, adresse ou mot de passe, IMAP activé ?)";
+  {
+    std::lock_guard<std::mutex> l(mtx);
+    status = "Boîte mail : " + r;
+    running = false;
+  }
+  vTaskDelete(nullptr);
+}
+
+void mailCheckStart() {
+  std::lock_guard<std::mutex> l(mtx);
+  if (running) return;
+  running = true;
+  status = "Vérification de la boîte mail…";
+  xTaskCreate(check, "mail", 12288, nullptr, 1, nullptr);
+}
+
+bool mailCheckRunning() {
+  std::lock_guard<std::mutex> l(mtx);
+  return running;
+}
+
+String mailCheckStatus() {
+  std::lock_guard<std::mutex> l(mtx);
+  return status;
 }

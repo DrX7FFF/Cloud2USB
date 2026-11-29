@@ -241,7 +241,7 @@ static String login(const String &email) {
   String body;
   serializeJson(p, body);
   Print *log = journal ? &journal : nullptr;
-  uint32_t next = settings.mailUser.length() ? mailNext(settings.mailUser, settings.mailPass, log) : 0;  // 0 : pas de surveillance
+  uint32_t next = settings.mailUser.length() ? mailNext(log) : 0;  // 0 : pas de surveillance
   r = request(ACC + "/authentication/login", "POST", body, h);
   if (r.code != 200 || r.body.indexOf("\"nextStep\":\"code\"") < 0) return "e-mail refusé (réponse " + String(r.code) + ")";
 
@@ -255,7 +255,7 @@ static String login(const String &email) {
   for (uint32_t t = millis(), polled = t; c.isEmpty(); delay(200)) {
     if (millis() - t > 600000) return "pas de code saisi en 10 min";
     if (next && millis() - polled > 10000) {  // boîte mail relevée toutes les 10 s, jusqu'à la saisie du code
-      String m = mailCode(settings.mailUser, settings.mailPass, next, log);
+      String m = mailCode(next, log);
       polled = millis();
       if (m.length()) {
         jlog("\nCode reçu par e-mail : " + m + "\n");
