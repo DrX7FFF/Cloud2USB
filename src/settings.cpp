@@ -8,7 +8,8 @@ void loadSettings() {
   Preferences prefs;
   prefs.begin("cloud2usb", true);
   settings = {prefs.getBool("fixedip"), prefs.getUInt("ip"), prefs.getUInt("mask"), prefs.getUInt("gw"),
-             prefs.getString("email"), prefs.getString("since"), prefs.getString("site"), prefs.getString("name")};
+             prefs.getString("email"), prefs.getString("since"), prefs.getString("site"), prefs.getString("name"),
+             prefs.getString("mailuser"), prefs.getString("mailpass")};
   prefs.end();
 }
 
@@ -23,6 +24,8 @@ void saveSettings() {
   prefs.putUInt("mask", settings.mask);
   prefs.putUInt("gw", settings.gw);
   prefs.putString("name", settings.name);
+  prefs.putString("mailuser", settings.mailUser);
+  prefs.putString("mailpass", settings.mailPass);
   prefs.end();
 }
 
