@@ -4,6 +4,7 @@
 #include <ESPmDNS.h>
 #include "web.h"
 #include "storage.h"
+#include "nettest.h"
 #include <ArduinoOTA.h>
 #include <WiFi.h>
 
@@ -27,10 +28,12 @@ void setup() {
   startWeb();
   ArduinoOTA.setMdnsEnabled(false);  // mDNS déjà lancé par le réseau
   ArduinoOTA.begin();  // mise à jour par Wi-Fi depuis PlatformIO (espota)
+  startNetTest();
 }
 
 void loop() {
   handleWeb();
   ArduinoOTA.handle();
   handleFtp();
+  handleNetTest();
 }
