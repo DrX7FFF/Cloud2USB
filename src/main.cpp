@@ -7,6 +7,8 @@
 #include <ArduinoOTA.h>
 #include <WiFi.h>
 #include "led.h"
+#include "emb.h"
+#include "sdtest.h"
 
 void setup() {
 #ifdef TLS_EXTMEM
@@ -35,5 +37,7 @@ void setup() {
 void loop() {
   handleWeb();
   ArduinoOTA.handle();
-  handleFtp();
+  static uint32_t idle;  // début de l'inactivité en mode WiFi
+  if (handleFtp() || mode() == Mode::USB || embState() != EmbState::Idle || sdTestRunning()) idle = millis();
+  else if (settings.usbReturn && millis() - idle >= settings.usbReturn * 60000UL) setMode(Mode::USB);  // coupe aussi le FTP (221 Goodbye au client)
 }

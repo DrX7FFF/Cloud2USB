@@ -73,7 +73,9 @@ static void pageSettings() {
   time_t t = time(nullptr);
   char d[32] = "non synchronisée";
   if (t > 1700000000) strftime(d, sizeof d, "%d/%m/%Y %H:%M:%S", localtime(&t));
-  h = "<h2>Heure</h2><p>" + String(d) + "</p>" + h;
+  h = "<h2>Heure</h2><p>" + String(d) + "</p>"
+    "<h2>Mode</h2><form method=post action=/usbreturn><p>Retour en mode USB après (minutes sans activité en mode WiFi, 0 = jamais)<br>"
+    "<input name=min type=number min=0 max=999 value=" + String(settings.usbReturn) + "> <button>Enregistrer</button></p></form>" + h;
   server.send(200, "text/html; charset=utf-8", page("/reglage", h, sdTestRunning()));
 }
 
@@ -125,6 +127,12 @@ static void sdTestPage() {
   back("/reglage");
 }
 
+static void usbReturnPage() {
+  settings.usbReturn = constrain(server.arg("min").toInt(), 0, 999);
+  saveSettings();
+  back("/reglage");
+}
+
 static void embJournalPage() {
   embSetJournal(!embJournal());
   back("/reglage");
@@ -167,6 +175,7 @@ void startWeb() {
   server.on("/emb/code", HTTP_POST, embCodePage);
   server.on("/emb/journal", HTTP_POST, embJournalPage);
   server.on("/sdtest", HTTP_POST, sdTestPage);
+  server.on("/usbreturn", HTTP_POST, usbReturnPage);
   server.begin();
 }
 

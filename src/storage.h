@@ -9,4 +9,5 @@ void setMode(Mode m);
 Mode mode();
 
 // Serveur FTP (anonyme) sur la SD, actif uniquement en mode WiFi.
-void handleFtp();
+// Renvoie true s'il y a eu activité : changement d'état (connexion, liste d'un dossier, début ou fin de transfert) ou transfert en cours.
+bool handleFtp();

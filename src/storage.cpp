@@ -76,4 +76,11 @@ Mode mode() { return current; }
 
 bool cardOk() { return ok; }
 
-void handleFtp() { if (current == Mode::Network) ftp.handleFTP(); }
+bool handleFtp() {
+  static uint8_t prev;
+  if (current != Mode::Network) return false;
+  uint8_t s = ftp.handleFTP();  // état : commande, transfert (bits 3 à 5), connexion de données
+  bool active = s != prev || (s >> 3 & 7);
+  prev = s;
+  return active;
+}
