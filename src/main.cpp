@@ -6,11 +6,13 @@
 #include "storage.h"
 #include <ArduinoOTA.h>
 #include <WiFi.h>
+#include "led.h"
 
 void setup() {
 #ifdef TLS_EXTMEM
   heap_caps_malloc_extmem_enable(256);  // réservations dès 256 o en PSRAM : mémoire interne gardée pour la connexion chiffrée (TLS)
 #endif
+  startLed();
   startStorage();
   loadSettings();
   // Connexion à la box (réseau mémorisé par le pilote Wi-Fi), sinon point d'accès "Cloud2USB"
@@ -27,6 +29,7 @@ void setup() {
   startWeb();
   ArduinoOTA.setMdnsEnabled(false);  // mDNS déjà lancé par le réseau
   ArduinoOTA.begin();  // mise à jour par Wi-Fi depuis PlatformIO (espota)
+  ledReady();
 }
 
 void loop() {
