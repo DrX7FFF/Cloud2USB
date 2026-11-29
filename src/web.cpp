@@ -81,6 +81,7 @@ static void pageWifi() {
   server.send(200, "text/html; charset=utf-8", page("/wifi",
     "<form method=post action=/save>"
     "<p>Adresse MAC : " + WiFi.macAddress() + "</p>"
+    "<p>Signal reçu : " + String(WiFi.RSSI()) + " dBm</p>"
     "<p>Nom de l'appareil (vide = Cloud2USB-XXXXXX)<br><input name=name value=\"" + esc(settings.name) + "\"></p>"
     "<p>Nom du réseau<br><input name=ssid value=\"" + esc(String(c.sta.ssid, strnlen((char *)c.sta.ssid, sizeof c.sta.ssid))) + "\"></p>"
     "<p>Mot de passe (vide = inchangé)<br><input name=pass type=password></p>"

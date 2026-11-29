@@ -36,7 +36,7 @@ Les fichiers de broderie sont déposés en FTP ou téléchargés depuis emblibra
 - USB-C relié directement à l'USB natif (GPIO19/20). Réglé en clé USB (TinyUSB), pas en port série : flash par câble en maintenant BOOT au branchement, sinon OTA.
 - Carte SD en natif 1 ligne (SD_MMC), module LC Studio : CLK = D9 (GPIO8, broche SCK du module), CMD = D10 (GPIO9, MOSI), DAT0 = D8 (GPIO7, MISO), DAT3 (CS) relié au 3,3 V ; module alimenté en 3V3.
 - Choix du S3 : sur le T8 S2, la SD en SPI n'est pas viable avec le Wi-Fi connecté, même sans aucun trafic : écritures arrêtées avant la fin (9 fichiers sur 20 ; 0 sur 20 sans Wi-Fi ; données écrites justes), tests du 2026-11-27 avec `testsd/` (`./run.sh <étape> <nom>`). À refaire sur la XIAO. Mémoire interne du S2 trop juste aussi pour la connexion chiffrée.
-- À venir : LilyGO T-Dongle-S3-Plus (format clé, écran).
+- À venir : LilyGO T-Dongle-S3-Plus (format clé, écran) : son propre environnement dans platformio.ini, même programme. Carte SD en natif 4 lignes (wiki LilyGO) : CLK GPIO12, CMD GPIO16, D0 GPIO14, D1 GPIO17, D2 GPIO21, D3 GPIO18.
 
 ## Matériel : LilyGO T8 ESP32-S2 (V1.1, écran ST7789 1.14"), environnements `t8s2`, `ota`
 - ESP32-S2, 4 Mo flash, PSRAM 8 Mo, mono-cœur.
@@ -66,6 +66,11 @@ Les fichiers de broderie sont déposés en FTP ou téléchargés depuis emblibra
 - Page web : afficher l'état de la carte SD au démarrage (présente / absente), jusqu'ici seulement envoyé au port série (retiré).
 - Revoir la première configuration Wi-Fi : après la connexion à la box, l'adresse IP de l'appareil n'est pas connue.
 - Ajouter une remise à zéro : effacer le Wi-Fi et les réglages, puis redémarrer.
+
+## Pistes d'optimisation (débits mesurés le 2026-11-29)
+- Mesures : carte seule écriture 1,73-1,90 / lecture 2,30 Mo/s ; USB (PC) écriture 674 / lecture 813 Ko/s ; Wi-Fi seul (ports de test) 540-989 Ko/s ; FTP 556-634 Ko/s.
+- USB : écriture en tâche de fond (accusé avant écriture, plus d'erreur remontée) ; paquets de 8 Ko (bibliothèques à recompiler) ; carte SD en 4 lignes (T-Dongle), USB et carte s'enchaînant sans se chevaucher.
+- Wi-Fi : plafond probablement dû au cœur Arduino (Tutoduino : ×3 en ESP-IDF sur le même ESP32-S3) ; pistes : Arduino comme composant d'ESP-IDF (réglages réseau et USB recompilés), ou programme en ESP-IDF (esp_http_server, esp_tinyusb, nopnop2002/esp-idf-ftpServer, mdns, NVS ; OTA à refaire sans PlatformIO).
 
 ## Étapes
 1. Wi-Fi + page web de réglages.

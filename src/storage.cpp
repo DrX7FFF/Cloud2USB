@@ -4,6 +4,7 @@
 #include <USB.h>
 #include <USBMSC.h>
 #include "tusb.h"
+#include <diskio.h>
 #include <SimpleFTPServer.h>
 
 static USBMSC msc;
@@ -20,16 +21,16 @@ static bool mountCard() {
 #endif
 }
 
+// numéro de disque de la carte, non exposé par la bibliothèque
+struct CardDrive : decltype(CARD) { uint8_t pdrv() { return _pdrv; } };
+
+// paquet USB (plusieurs secteurs) transmis en une seule demande à la carte
 static int32_t onRead(uint32_t lba, uint32_t offset, void *buffer, uint32_t bufsize) {
-  for (uint32_t i = 0; i < bufsize / 512; i++)
-    if (!CARD.readRAW((uint8_t *)buffer + i * 512, lba + i)) return -1;
-  return bufsize;
+  return disk_read(static_cast<CardDrive &>(CARD).pdrv(), (uint8_t *)buffer, lba, bufsize / 512) == RES_OK ? bufsize : -1;
 }
 
 static int32_t onWrite(uint32_t lba, uint32_t offset, uint8_t *buffer, uint32_t bufsize) {
-  for (uint32_t i = 0; i < bufsize / 512; i++)
-    if (!CARD.writeRAW(buffer + i * 512, lba + i)) return -1;
-  return bufsize;
+  return disk_write(static_cast<CardDrive &>(CARD).pdrv(), buffer, lba, bufsize / 512) == RES_OK ? bufsize : -1;
 }
 
 // monte la carte et annonce sa présence et sa taille à la clé USB
