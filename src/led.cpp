@@ -27,8 +27,8 @@ static void task(void *) {
     uint32_t now = millis(), on = 0, off = 0;  // durées allumée / éteinte (ms)
     if (!ready) on = 1;
     else if (now - lastAccess < 400) on = 200, off = 200;
-    else if (embState() != EmbState::Idle) on = 1000, off = 500;
-    else if (mode() == Mode::Network) on = 2000, off = 500;
+    else if (embState() != EmbState::Idle) on = 1500, off = 500;
+    else if (mode() == Mode::Network) on = 4500, off = 500;
     digitalWrite(LED_PIN, !(on && (!off || now % (on + off) < on)));  // allumée à l'état bas (XIAO)
     vTaskDelay(pdMS_TO_TICKS(50));
   }
