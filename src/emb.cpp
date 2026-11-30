@@ -28,8 +28,14 @@ static EmbState state = EmbState::Idle;
 static String status, report, code;
 static volatile size_t received;
 
-static void setStatus(const String &s) { std::lock_guard<std::mutex> l(mtx); status = s; }
-static void addReport(const String &s) { std::lock_guard<std::mutex> l(mtx); report += s + "\n"; }
+// Journal d'avancement : l'étape en cours (status) passe dans report, figée avec ses Ko, quand la suivante commence
+static String line() { return received ? status + " — " + String(received / 1024) + " Ko" : status; }
+static void step(const String &s) {  // verrou déjà pris
+  if (status.length()) report += line() + "\n";
+  status = s;
+  received = 0;
+}
+static void setStatus(const String &s) { std::lock_guard<std::mutex> l(mtx); step(s); }
 
 // Cookies de session, par hôte, gardés en mémoire de réglages
 struct SavedCookie { String host, name, value; };
@@ -249,7 +255,7 @@ static String login(const String &email) {
     std::lock_guard<std::mutex> l(mtx);
     state = EmbState::WaitCode;
     code = "";
-    status = "Code envoyé à " + email;
+    step("Code envoyé à " + email);
   }
   String c;
   for (uint32_t t = millis(), polled = t; c.isEmpty(); delay(200)) {
@@ -268,7 +274,7 @@ static String login(const String &email) {
   {
     std::lock_guard<std::mutex> l(mtx);
     state = EmbState::Running;
-    status = "Vérification du code…";
+    step("Vérification du code…");
   }
 
   p["step"] = "code";
@@ -539,13 +545,14 @@ static String syncOrders() {
       if (it.image.length() && saveImage(it.image, it.sku, dir)) imgs++;
       else if (it.image.length()) manual += "  image non téléchargée : " + it.name + " [" + why + "]\n";
     }
-    addReport(String(name) + " : " + jefs + " .jef, " + imgs + " images\n" + manual);
+    manual.trim();
+    setStatus(String(name) + " : " + jefs + " .jef, " + imgs + " images" + (manual.length() ? "\n  " + manual : ""));
     since = o.at;
     settings.since = since;
     saveSettings();
     newOrders++;
   }
-  if (!newOrders) addReport("Aucune nouvelle commande.");
+  if (!newOrders) setStatus("Aucune nouvelle commande.");
   return "";
 }
 
@@ -563,7 +570,7 @@ static void run(void *) {
     journal.close();
     std::lock_guard<std::mutex> l(mtx);
     state = EmbState::Idle;
-    status = e.isEmpty() ? String("Téléchargement terminé.") : String("Erreur : " + e);
+    step(e.isEmpty() ? String("Téléchargement terminé.") : String("Erreur : " + e));
   }
   vTaskDelete(nullptr);
 }
@@ -592,10 +599,5 @@ EmbState embState() {
 
 String embStatus() {
   std::lock_guard<std::mutex> l(mtx);
-  return state == EmbState::Running && received ? String(status + " — " + String(received / 1024) + " Ko") : status;
-}
-
-String embReport() {
-  std::lock_guard<std::mutex> l(mtx);
-  return report;
+  return report + line();
 }

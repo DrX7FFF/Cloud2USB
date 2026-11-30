@@ -8,7 +8,6 @@ enum class EmbState { Idle, Running, WaitCode };
 void embStart();                  // lance le téléchargement des commandes postérieures au repère
 void embCode(const String &code); // code reçu par e-mail, quand embState() == WaitCode
 EmbState embState();
-String embStatus();               // avancement, ou résultat de la dernière exécution
-String embReport();               // dossiers créés et motifs à télécharger à la main
+String embStatus();               // journal d'avancement : étapes terminées puis étape en cours ou résultat
 void embSetJournal(bool on);      // journal détaillé des échanges sur la SD (Cloud2USB/journal.txt), non mémorisé
 bool embJournal();

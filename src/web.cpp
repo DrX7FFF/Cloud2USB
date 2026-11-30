@@ -53,9 +53,8 @@ static void pageHome() {
   if (embState() == EmbState::WaitCode)
     h += "<form method=post action=/emb/code><p>Code reçu<br><input name=code inputmode=numeric autocomplete=one-time-code></p>"
          "<p><button>Valider</button></p></form>";
-  String st = embStatus(), rep = embReport();
-  if (st.length()) h += "<p>" + esc(st) + "</p>";
-  if (rep.length()) h += "<pre>" + esc(rep) + "</pre>";
+  String st = embStatus();
+  if (st.length()) h += "<pre>" + esc(st) + "</pre>";
   server.send(200, "text/html; charset=utf-8", page("/", h, embState() == EmbState::Running));
 }
 
