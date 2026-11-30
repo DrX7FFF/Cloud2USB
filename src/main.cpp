@@ -9,6 +9,7 @@
 #include "led.h"
 #include "emb.h"
 #include "sdtest.h"
+#include "usbtrace.h"
 
 void setup() {
 #ifdef TLS_EXTMEM
@@ -29,6 +30,7 @@ void setup() {
   configTzTime("CET-1CEST,M3.5.0,M10.5.0/3", "pool.ntp.org");  // heure NTP, heure de Paris
   MDNS.begin(WiFi.getHostname());
   startWeb();
+  startUsbTrace();
   ArduinoOTA.setMdnsEnabled(false);  // mDNS déjà lancé par le réseau
   ArduinoOTA.begin();  // mise à jour par Wi-Fi depuis PlatformIO (espota)
   ledReady();
