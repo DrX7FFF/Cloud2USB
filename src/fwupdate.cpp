@@ -26,7 +26,8 @@ static String update() {
   c.setInsecure();  // certificat non vérifié (POC)
   String v = latest(c);
   if (v.isEmpty()) return "dernière version introuvable";
-  if (v == FW_VERSION) return "déjà à jour (" + v + ")";
+  String cur = FW_VERSION;
+  if (cur == v || cur.startsWith(v + "-")) return "déjà à jour (" + cur + ")";  // même étiquette, ou commits après elle
   setStatus("Installation de " + v + "…");
   httpUpdate.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);  // fichier servi depuis un autre site
   httpUpdate.update(c, String(REPO) + "download/" + v + "/firmware-" FW_BOARD ".bin");  // redémarre si installée
