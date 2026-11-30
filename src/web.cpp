@@ -4,6 +4,7 @@
 #include "emb.h"
 #include "sdtest.h"
 #include "mail.h"
+#include "fwupdate.h"
 #include <WebServer.h>
 #include <WiFi.h>
 #include <esp_wifi.h>
@@ -79,10 +80,13 @@ static void pageSettings() {
   time_t t = time(nullptr);
   char d[32] = "non synchronisée";
   if (t > 1700000000) strftime(d, sizeof d, "%d/%m/%Y %H:%M:%S", localtime(&t));
-  h = "<h2>Heure</h2><p>" + String(d) + "</p>"
+  h = "<h2>Programme</h2><p>Version " FW_VERSION "</p>"
+    "<form method=post action=/fwupdate><p><button" + String(mode() == Mode::USB || fwUpdateRunning() ? " disabled" : "") + ">Mise à jour du firmware</button> (mode WiFi)</p></form>"
+    "<p>" + esc(fwUpdateStatus()) + "</p>"
+    "<h2>Heure</h2><p>" + String(d) + "</p>"
     "<h2>Mode</h2><form method=post action=/usbreturn><p>Retour en mode USB après (minutes sans activité en mode WiFi, 0 = jamais)<br>"
     "<input name=min type=number min=0 max=999 value=" + String(settings.usbReturn) + "> <button>Enregistrer</button></p></form>" + h;
-  server.send(200, "text/html; charset=utf-8", page("/reglage", h, sdTestRunning() || mailCheckRunning()));
+  server.send(200, "text/html; charset=utf-8", page("/reglage", h, sdTestRunning() || mailCheckRunning() || fwUpdateRunning()));
 }
 
 static void pageWifi() {
@@ -146,6 +150,11 @@ static void sdTestPage() {
   back("/reglage");
 }
 
+static void fwUpdatePage() {
+  if (mode() == Mode::Network && embState() == EmbState::Idle && !sdTestRunning()) fwUpdateStart();
+  back("/reglage");
+}
+
 static void usbReturnPage() {
   settings.usbReturn = constrain(server.arg("min").toInt(), 0, 999);
   saveSettings();
@@ -196,6 +205,7 @@ void startWeb() {
   server.on("/mail/save", HTTP_POST, mailSave);
   server.on("/mail/check", HTTP_POST, mailCheckPage);
   server.on("/sdtest", HTTP_POST, sdTestPage);
+  server.on("/fwupdate", HTTP_POST, fwUpdatePage);
   server.on("/usbreturn", HTTP_POST, usbReturnPage);
   server.begin();
 }
