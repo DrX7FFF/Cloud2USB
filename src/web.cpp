@@ -58,6 +58,21 @@ static void pageHome() {
   server.send(200, "text/html; charset=utf-8", page("/", h, embState() == EmbState::Running));
 }
 
+static String sdInfo() {
+#ifdef SD_NATIVE
+  const sdmmc_card_t *c = cardInfo();
+  if (!c) return "<p>Pas de carte</p>";
+  return "<p>Nom : " + esc(String(c->cid.name)) + ", fabricant n° " + String(c->cid.mfg_id) +
+    ", fabriquée en " + String(c->cid.date & 0xF) + "/" + String(2000 + (c->cid.date >> 4)) +
+    "<br>Capacité : " + String((double)c->csd.capacity * c->csd.sector_size / 1e9, 1) + " Go"
+    "<br>Bus : " + String(c->host.get_bus_width(c->host.slot)) + " ligne(s) à " + String(c->real_freq_khz / 1000) +
+    " MHz (maximum de la carte : " + String(c->max_freq_khz / 1000) + " MHz)"
+    "<br>Unité d'allocation : " + String(c->ssr.alloc_unit_kb) + " Ko</p>";
+#else
+  return "";
+#endif
+}
+
 static void pageSettings() {
   String h = embState() != EmbState::Idle ? String("<p>Téléchargement en cours.</p>") :
     "<h2>EmbLibrary</h2><form method=post action=/emb/save>"
@@ -73,15 +88,16 @@ static void pageSettings() {
     "<form method=post action=/mail/check><p>Connexion à la boîte : <button" + (mailCheckRunning() ? " disabled" : "") + ">Vérifier</button></p></form>"
     "<p>" + esc(mailCheckStatus()) + "</p>"
     "<h2>Expert</h2><form method=post action=/emb/journal><p>Journal détaillé (Cloud2USB/journal.txt) : " + String(embJournal() ? "activé" : "désactivé") +
-    " <button>" + (embJournal() ? "Désactiver" : "Activer") + "</button></p></form>"
-    "<form method=post action=/sdtest><p>Test de la carte SD (8 Mo, mode WiFi) : <button" + (mode() == Mode::USB || sdTestRunning() ? " disabled" : "") + ">Lancer</button></p></form>"
-    "<p>" + esc(sdTestStatus()) + "</p>";
+    " <button>" + (embJournal() ? "Désactiver" : "Activer") + "</button></p></form>";
   time_t t = time(nullptr);
   char d[32] = "non synchronisée";
   if (t > 1700000000) strftime(d, sizeof d, "%d/%m/%Y %H:%M:%S", localtime(&t));
   h = "<h2>Programme</h2><p>Version " FW_VERSION "</p>"
     "<form method=post action=/fwupdate><p><button" + String(mode() == Mode::USB || fwUpdateRunning() ? " disabled" : "") + ">Mise à jour du firmware</button> (mode WiFi)</p></form>"
     "<p>" + esc(fwUpdateStatus()) + "</p>"
+    "<h2>Micro SD</h2>" + sdInfo() +
+    "<form method=post action=/sdtest><p>Test de la carte SD (8 Mo, mode WiFi) : <button" + (mode() == Mode::USB || sdTestRunning() ? " disabled" : "") + ">Lancer</button></p></form>"
+    "<p>" + esc(sdTestStatus()) + "</p>"
     "<h2>Heure</h2><p>" + String(d) + "</p>"
     "<h2>Mode</h2><form method=post action=/usbreturn><p>Retour en mode USB après (minutes sans activité en mode WiFi, 0 = jamais)<br>"
     "<input name=min type=number min=0 max=999 value=" + String(settings.usbReturn) + "> <button>Enregistrer</button></p></form>" + h;

@@ -14,15 +14,23 @@ static bool ok;
 
 static bool mountCard() {
 #ifdef SD_NATIVE
-  CARD.setPins(8, 9, 7);  // CLK D9, CMD D10, DAT0 D8 (XIAO) ; DAT3 relié au 3,3 V
-  return CARD.begin("/sd", true);
+  CARD.setPins(8, 7, 9, 2, 3, 44);  // CLK D9, CMD D8, DAT0 D10, DAT1 D1, DAT2 D2, DAT3 D7 (XIAO)
+  return CARD.begin("/sd", false);
 #else
   return SD.begin(10, SPI);
 #endif
 }
 
 // numéro de disque de la carte, non exposé par la bibliothèque
-struct CardDrive : decltype(CARD) { uint8_t pdrv() { return _pdrv; } };
+struct CardDrive : decltype(CARD) {
+  uint8_t pdrv() { return _pdrv; }
+#ifdef SD_NATIVE
+  sdmmc_card_t *card() { return _card; }
+#endif
+};
+#ifdef SD_NATIVE
+const sdmmc_card_t *cardInfo() { return ok ? static_cast<CardDrive &>(CARD).card() : nullptr; }
+#endif
 
 // paquet USB (plusieurs secteurs) transmis en une seule demande à la carte
 static int32_t onRead(uint32_t lba, uint32_t offset, void *buffer, uint32_t bufsize) {

@@ -35,7 +35,7 @@ Les fichiers de broderie sont déposés en FTP ou téléchargés depuis emblibra
 ## Matériel : Seeed XIAO ESP32S3 (environnements `xiaos3`, `xiaos3_ota`), carte retenue
 - ESP32-S3R8 : 512 Ko SRAM, PSRAM 8 Mo, flash 8 Mo, double cœur. Antenne externe U.FL.
 - USB-C relié directement à l'USB natif (GPIO19/20). Réglé en clé USB (TinyUSB), pas en port série : flash par câble en maintenant BOOT au branchement, sinon OTA.
-- Carte SD en natif 1 ligne (SD_MMC), module LC Studio : CLK = D9 (GPIO8, broche SCK du module), CMD = D10 (GPIO9, MOSI), DAT0 = D8 (GPIO7, MISO), DAT3 (CS) relié au 3,3 V ; module alimenté en 3V3.
+- Carte SD en natif 4 lignes (SD_MMC), module LC Studio (SD pleine taille) : CLK = D9 (GPIO8, broche SCK du module), CMD = D8 (GPIO7, MOSI), DAT0 = D10 (GPIO9, MISO), DAT1 = D1 (GPIO2, patte 8 du support), DAT2 = D2 (GPIO3, patte 9 du support), DAT3 = D7 (GPIO44, CS) ; module alimenté en 3V3. Module modifié : piste reliant les pattes 8 et 9 coupée, résistances de tirage 10 kΩ vers 3,3 V ajoutées sur DAT2 et DAT3 (d'origine sur CLK, CMD, DAT0, DAT1).
 - Choix du S3 : sur le T8 S2, la SD en SPI n'est pas viable avec le Wi-Fi connecté, même sans aucun trafic : écritures arrêtées avant la fin (9 fichiers sur 20 ; 0 sur 20 sans Wi-Fi ; données écrites justes), tests du 2026-11-27 avec `testsd/` (`./run.sh <étape> <nom>`). À refaire sur la XIAO. Mémoire interne du S2 trop juste aussi pour la connexion chiffrée.
 - À venir : LilyGO T-Dongle-S3-Plus (format clé, écran) : son propre environnement dans platformio.ini, même programme. Carte SD en natif 4 lignes (wiki LilyGO) : CLK GPIO12, CMD GPIO16, D0 GPIO14, D1 GPIO17, D2 GPIO21, D3 GPIO18.
 
