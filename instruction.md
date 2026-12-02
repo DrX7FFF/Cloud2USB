@@ -68,6 +68,7 @@ Les fichiers de broderie sont déposés en FTP ou téléchargés depuis emblibra
 - Revoir la première configuration Wi-Fi : après la connexion à la box, l'adresse IP de l'appareil n'est pas connue.
 - Ajouter une remise à zéro : effacer le Wi-Fi et les réglages, puis redémarrer.
 - Mise à jour du firmware depuis la page web (bouton « Mise à jour du firmware » dans Réglage, mode WiFi) : programme compilé par GitHub Actions et publié en Release pour chaque carte à chaque version marquée (dépôt public DrX7FFF/Cloud2USB), téléchargé par l'ESP32 depuis la dernière Release puis écrit dans la seconde partition et redémarrage ; versions comparées avant.
+- Téléchargement emblibrary : mettre en commentaire le téléchargement de l'image du motif (`<sku>.jpg`).
 
 ## Pistes d'optimisation (débits mesurés le 2026-11-29)
 - Mesures : carte seule écriture 1,73-1,90 / lecture 2,30 Mo/s ; USB (PC) écriture 674 / lecture 813 Ko/s ; Wi-Fi seul (ports de test) 540-989 Ko/s ; FTP 556-634 Ko/s.
