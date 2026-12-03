@@ -93,7 +93,8 @@ static void pageSettings() {
   char d[32] = "non synchronisée";
   if (t > 1700000000) strftime(d, sizeof d, "%d/%m/%Y %H:%M:%S", localtime(&t));
   h = "<h2>Programme</h2><p>Version " FW_VERSION "</p>"
-    "<form method=post action=/fwupdate><p><button" + String(mode() == Mode::USB || fwUpdateRunning() ? " disabled" : "") + ">Mise à jour du firmware</button> (mode WiFi)</p></form>"
+    "<form method=post action=/fwupdate><p><button" + String(mode() == Mode::USB || fwUpdateRunning() ? " disabled" : "") + ">Rechercher une mise à jour</button>" +
+    (fwUpdateFound().length() && !fwUpdateRunning() ? " <button name=install value=1>Installer " + esc(fwUpdateFound()) + "</button>" : String()) + " (mode WiFi)</p></form>"
     "<p>" + esc(fwUpdateStatus()) + "</p>"
     "<h2>Micro SD</h2>" + sdInfo() +
     "<form method=post action=/sdtest><p>Test de la carte SD (8 Mo, mode WiFi) : <button" + (mode() == Mode::USB || sdTestRunning() ? " disabled" : "") + ">Lancer</button></p></form>"
@@ -166,7 +167,7 @@ static void sdTestPage() {
 }
 
 static void fwUpdatePage() {
-  if (mode() == Mode::Network && embState() == EmbState::Idle && !sdTestRunning()) fwUpdateStart();
+  if (mode() == Mode::Network && embState() == EmbState::Idle && !sdTestRunning()) fwUpdateStart(server.hasArg("install") && fwUpdateFound().length());
   back("/reglage");
 }
 

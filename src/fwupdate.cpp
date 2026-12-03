@@ -21,21 +21,30 @@ static String latest(NetworkClientSecure &c) {
   return i < 0 ? "" : l.substring(i + 1);
 }
 
-static String update() {
-  NetworkClientSecure c;
-  c.setInsecure();  // certificat non vérifié (POC)
+static String found;  // dernière version trouvée, plus récente que celle installée
+
+static String check(NetworkClientSecure &c) {
   String v = latest(c);
   if (v.isEmpty()) return "dernière version introuvable";
   String cur = FW_VERSION;
   if (cur == v || cur.startsWith(v + "-")) return "déjà à jour (" + cur + ")";  // même étiquette, ou commits après elle
+  std::lock_guard<std::mutex> l(mtx);
+  found = v;
+  return "version " + v + " disponible";
+}
+
+static String install(NetworkClientSecure &c) {
+  String v = fwUpdateFound();
   setStatus("Installation de " + v + "…");
   httpUpdate.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);  // fichier servi depuis un autre site
   httpUpdate.update(c, String(REPO) + "download/" + v + "/firmware-" FW_BOARD ".bin");  // redémarre si installée
   return "échec de l'installation de " + v + " (" + httpUpdate.getLastErrorString() + ")";
 }
 
-static void run(void *) {
-  String r = update();
+static void run(void *inst) {
+  NetworkClientSecure c;
+  c.setInsecure();  // certificat non vérifié (POC)
+  String r = inst ? install(c) : check(c);
   {
     std::lock_guard<std::mutex> l(mtx);
     status = "Mise à jour : " + r;
@@ -44,12 +53,12 @@ static void run(void *) {
   vTaskDelete(nullptr);
 }
 
-void fwUpdateStart() {
+void fwUpdateStart(bool inst) {
   std::lock_guard<std::mutex> l(mtx);
   if (running) return;
   running = true;
-  status = "Recherche de la dernière version…";
-  xTaskCreate(run, "fwupdate", 12288, nullptr, 1, nullptr);
+  status = inst ? "Téléchargement…" : "Recherche de la dernière version…";
+  xTaskCreate(run, "fwupdate", 12288, inst ? (void *)1 : nullptr, 1, nullptr);
 }
 
 bool fwUpdateRunning() {
@@ -60,4 +69,9 @@ bool fwUpdateRunning() {
 String fwUpdateStatus() {
   std::lock_guard<std::mutex> l(mtx);
   return status;
+}
+
+String fwUpdateFound() {
+  std::lock_guard<std::mutex> l(mtx);
+  return found;
 }
