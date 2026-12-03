@@ -76,12 +76,13 @@ static void storeCookie(const String &host, const String &h) {
   int eq = h.indexOf('='), sc = h.indexOf(';');
   if (sc < 0) sc = h.length();
   if (eq <= 0 || eq > sc) return;
-  String name = h.substring(0, eq), value = h.substring(eq + 1, sc), low = h;
+  String name = h.substring(0, eq), value = h.substring(eq + 1, sc), low = h, old;
   name.trim();
   low.toLowerCase();
   for (auto it = jar.begin(); it != jar.end(); ++it)
-    if (it->host == host && it->name == name) { jar.erase(it); break; }
+    if (it->host == host && it->name == name) { old = it->value; jar.erase(it); break; }
   if (value.length() && low.indexOf("max-age=0") < 0 && low.indexOf("01 jan 1970") < 0) jar.push_back({host, name, value});
+  if (name == "_shopify_essential" && value != old) saveJar();  // session renouvelée : gardée pour la prochaine fois
 }
 
 static String cookiesFor(const String &host) {
