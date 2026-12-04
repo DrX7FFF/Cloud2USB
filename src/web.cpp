@@ -79,6 +79,7 @@ static void pageSettings() {
     "<p>E-mail<br><input name=email type=email value=\"" + esc(settings.email) + "\"></p>"
     "<p>Adresse du site (vide = " + String(EMB_SITE) + ")<br><input name=site placeholder=\"" + EMB_SITE + "\" value=\"" + esc(settings.site) + "\"></p>"
     "<p>Depuis (AAAA-MM-JJ, avancé à chaque téléchargement)<br><input name=since value=\"" + esc(settings.since) + "\"></p>"
+    "<p>Dossier des nouvelles commandes<br><input name=dir value=\"" + esc(settings.dir) + "\"></p>"
     "<p><button>Enregistrer</button></p></form>"
     "<h2>E-mail</h2><form method=post action=/mail/save>"
     "<p>Serveur IMAP (ex. imap.gmx.net)<br><input name=imap value=\"" + esc(settings.imap) + "\"></p>"
@@ -87,7 +88,7 @@ static void pageSettings() {
     "<p><button>Enregistrer</button></p></form>"
     "<form method=post action=/mail/check><p>Connexion à la boîte : <button" + (mailCheckRunning() ? " disabled" : "") + ">Vérifier</button></p></form>"
     "<p>" + esc(mailCheckStatus()) + "</p>"
-    "<h2>Expert</h2><form method=post action=/emb/journal><p>Journal détaillé (Cloud2USB/journal.txt) : " + String(embJournal() ? "activé" : "désactivé") +
+    "<h2>Expert</h2><form method=post action=/emb/journal><p>Journal détaillé (/_Cloud2USB_/journal.txt) : " + String(embJournal() ? "activé" : "désactivé") +
     " <button>" + (embJournal() ? "Désactiver" : "Activer") + "</button></p></form>";
   time_t t = time(nullptr);
   char d[32] = "non synchronisée";
@@ -136,6 +137,7 @@ static void embSave() {
     settings.email = server.arg("email");
     settings.site = server.arg("site");
     settings.since = server.arg("since");
+    settings.dir = server.arg("dir");
     saveSettings();
   }
   back("/reglage");

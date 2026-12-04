@@ -4,7 +4,7 @@
 #include <mutex>
 
 static const uint32_t SIZE = 8 * 1048576;
-static const char *PATH = "/Cloud2USB/test.bin";
+static const char *PATH = "/_Cloud2USB_/test.bin";
 static uint32_t buf[1024], rd[1024];  // blocs de 4 Ko
 static std::mutex mtx;
 static bool running;
@@ -19,7 +19,7 @@ static String mb(uint32_t pos) { return String(pos / 1048576.0, 1) + " Mo"; }
 static String speed(int64_t us) { return String(SIZE * 1e6 / 1048576 / us, 2) + " Mo/s"; }
 
 static String test() {
-  CARD.mkdir("/Cloud2USB");
+  CARD.mkdir("/_Cloud2USB_");
   File f = CARD.open(PATH, FILE_WRITE);
   if (!f) return "fichier de test impossible à créer";
   uint32_t pos = 0;
