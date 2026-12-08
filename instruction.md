@@ -17,8 +17,9 @@ Les fichiers de broderie sont déposés en FTP ou téléchargés depuis emblibra
 - POC : au plus simple et au plus fiable. Framework Arduino. FTP = `xreef/SimpleFTPServer` (anonyme, port 21), actif uniquement en mode WiFi. Page de réglages et commutateur de mode : WebServer Arduino, port 80. (WebDAV abandonné : ESPWebDAV ne compile pas sur S2 / Arduino 3, `zonque/webdav-server` sans verrouillage et non maintenue.)
 - Clé USB : classe Arduino `USBMSC`, lecture/écriture (`isWritable(true)`) ; mode WiFi = `tud_disconnect()`, retour USB = `tud_connect()`. Mode USB au démarrage. Au démarrage, on attend que l'appareil branché ait reconnu la clé (événement USB « démarré », 5 s max pour le cas d'un simple chargeur) avant de lancer Wi-Fi, web, FTP et OTA : la reconnaissance se fait sans concurrence. (La tâche USB a déjà la priorité la plus haute ; l'événement d'éjection est ignoré car la brodeuse ne l'envoie peut-être pas.)
 - Partitions : T8 `min_spiffs.csv` (2 × 1,9 Mo pour le programme ; SPIFFS 128 Ko non utilisé) ; XIAO `default_8MB.csv` (par défaut de la carte).
-- OTA : ArduinoOTA depuis PlatformIO (`pio run -e ota -t upload`, cible <nom>.local, à reporter dans platformio.ini) ; autre solution (sans PC) à trouver plus tard.
-- Heure : NTP à prévoir (sans heure, les fichiers écrits en FTP sont datés du 1er janvier).
+- OTA : ArduinoOTA depuis PlatformIO (`pio run -e ota -t upload`, cible <nom>.local, à reporter dans platformio.ini).
+- Mise à jour du firmware depuis la page web (bouton « Mise à jour du firmware » dans Réglage, mode WiFi) : programme compilé par GitHub Actions et publié en Release pour chaque carte à chaque version marquée (dépôt public DrX7FFF/Cloud2USB), téléchargé par l'ESP32 depuis la dernière Release puis écrit dans la seconde partition et redémarrage ; versions comparées avant.
+- Heure : NTP (`pool.ntp.org`, heure de Paris), affichée dans Réglage (sans heure, les fichiers écrits en FTP sont datés du 1er janvier).
 - Téléchargement des achats emblibrary.com (étude validée sur PC le 2026-11-26, détail dans `docs/emblibrary/`), en mode WiFi, réglages sur la page web :
   - Connexion : e-mail puis code à 6 chiffres reçu, une seule fois ; la session est ensuite réutilisée (durée réelle de validité non mesurée). Ne pas multiplier les demandes de code (blocage constaté après 4 demandes en ~20 min).
   - Code lu automatiquement en IMAP (port 993, TLS) dans la boîte réglée, chez n'importe quel fournisseur (ex. GMX : `imap.gmx.net`) ; l'IMAP doit y être activé. Boîte vide = code saisi à la main.
@@ -64,11 +65,7 @@ Les fichiers de broderie sont déposés en FTP ou téléchargés depuis emblibra
 - Page emblibrary, à adapter plus tard : après « Valider » le code, la page s'affiche avant que l'ESP ait pris le code et reste sur la saisie (pas de rafraîchissement dans cet état) ; il faut recharger à la main.
 
 ## À faire
-- Page web : afficher l'état de la carte SD au démarrage (présente / absente), jusqu'ici seulement envoyé au port série (retiré).
 - Revoir la première configuration Wi-Fi : après la connexion à la box, l'adresse IP de l'appareil n'est pas connue.
-- Ajouter une remise à zéro : effacer le Wi-Fi et les réglages, puis redémarrer.
-- Mise à jour du firmware depuis la page web (bouton « Mise à jour du firmware » dans Réglage, mode WiFi) : programme compilé par GitHub Actions et publié en Release pour chaque carte à chaque version marquée (dépôt public DrX7FFF/Cloud2USB), téléchargé par l'ESP32 depuis la dernière Release puis écrit dans la seconde partition et redémarrage ; versions comparées avant.
-- Téléchargement emblibrary : mettre en commentaire le téléchargement de l'image du motif (`<sku>.jpg`).
 
 ## Pistes d'optimisation (débits mesurés le 2026-11-29)
 - Mesures : carte seule écriture 1,73-1,90 / lecture 2,30 Mo/s ; USB (PC) écriture 674 / lecture 813 Ko/s ; Wi-Fi seul (ports de test) 540-989 Ko/s ; FTP 556-634 Ko/s.

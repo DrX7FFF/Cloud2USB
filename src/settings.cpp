@@ -32,6 +32,13 @@ void saveSettings() {
   prefs.end();
 }
 
+void clearSettings() {
+  Preferences prefs;
+  prefs.begin("cloud2usb", false);
+  prefs.clear();
+  prefs.end();
+}
+
 String deviceName() {
   bool ok = settings.name.length() && settings.name.length() <= 31;
   for (char c : settings.name) ok &= isalnum(c) || c == '-';

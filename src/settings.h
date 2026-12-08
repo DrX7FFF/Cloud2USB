@@ -14,4 +14,5 @@ extern Settings settings;  // chargés au démarrage, modifiés directement puis
 
 void loadSettings();
 void saveSettings();
+void clearSettings();  // efface tous les réglages
 String deviceName();  // name s'il est valide, sinon Cloud2USB- + fin de l'adresse MAC

@@ -102,7 +102,9 @@ static void pageSettings() {
     "<p>" + esc(sdTestStatus()) + "</p>"
     "<h2>Heure</h2><p>" + String(d) + "</p>"
     "<h2>Mode</h2><form method=post action=/usbreturn><p>Retour en mode USB après (minutes sans activité en mode WiFi, 0 = jamais)<br>"
-    "<input name=min type=number min=0 max=999 value=" + String(settings.usbReturn) + "> <button>Enregistrer</button></p></form>" + h;
+    "<input name=min type=number min=0 max=999 value=" + String(settings.usbReturn) + "> <button>Enregistrer</button></p></form>" + h +
+    "<h2>Remise à zéro</h2><form method=post action=/reset onsubmit=\"return confirm('Effacer le Wi-Fi et les réglages ?')\">"
+    "<p>Effacer le Wi-Fi et tous les réglages, puis redémarrer : <button>Remettre à zéro</button></p></form>";
   server.send(200, "text/html; charset=utf-8", page("/reglage", h, sdTestRunning() || mailCheckRunning() || fwUpdateRunning()));
 }
 
@@ -204,6 +206,14 @@ static void saveAndRestart() {
   ESP.restart();
 }
 
+static void resetPage() {
+  clearSettings();
+  esp_wifi_restore();  // efface le réseau mémorisé par le pilote Wi-Fi
+  server.send(200, "text/html; charset=utf-8", "Remis à zéro, redémarrage…");
+  delay(500);
+  ESP.restart();
+}
+
 static void setModePage() {
   Mode m = server.arg("m") == "wifi" ? Mode::Network : Mode::USB;
   if (embState() == EmbState::Idle && !sdTestRunning() && m != mode()) setMode(m);  // jamais pendant un téléchargement ou un test
@@ -225,6 +235,7 @@ void startWeb() {
   server.on("/sdtest", HTTP_POST, sdTestPage);
   server.on("/fwupdate", HTTP_POST, fwUpdatePage);
   server.on("/usbreturn", HTTP_POST, usbReturnPage);
+  server.on("/reset", HTTP_POST, resetPage);
   server.begin();
 }
 

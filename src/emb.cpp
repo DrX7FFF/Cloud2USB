@@ -534,7 +534,7 @@ static String syncOrders() {
     String dir = settings.dir + "/" + name, manual;
     for (int i = dir.indexOf('/', 1); i > 0; i = dir.indexOf('/', i + 1)) CARD.mkdir(dir.substring(0, i));
     CARD.mkdir(dir);
-    int jefs = 0, imgs = 0;
+    int jefs = 0;  // , imgs = 0;
     for (size_t i = 0; i < o.items.size(); i++) {
       Item &it = o.items[i];
       setStatus(String(name) + " : motif " + (i + 1) + "/" + o.items.size() + " (" + it.name + ")");
@@ -542,11 +542,11 @@ static String syncOrders() {
       int n = it.variant.length() && it.qty > 0 ? downloadJef(client, o.id, it.variant, dir) : -1;
       if (n < 0) { manual += "  à télécharger à la main : " + it.name + " [" + why + "]\n"; continue; }
       jefs += n;
-      if (it.image.length() && saveImage(it.image, it.sku, dir)) imgs++;
-      else if (it.image.length()) manual += "  image non téléchargée : " + it.name + " [" + why + "]\n";
+      // if (it.image.length() && saveImage(it.image, it.sku, dir)) imgs++;
+      // else if (it.image.length()) manual += "  image non téléchargée : " + it.name + " [" + why + "]\n";
     }
     manual.trim();
-    setStatus(String(name) + " : " + jefs + " .jef, " + imgs + " images" + (manual.length() ? "\n  " + manual : ""));
+    setStatus(String(name) + " : " + jefs + " .jef" /* + ", " + imgs + " images" */ + (manual.length() ? "\n  " + manual : ""));
     since = o.at;
     settings.since = since;
     saveSettings();
