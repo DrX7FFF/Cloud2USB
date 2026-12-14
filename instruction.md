@@ -16,7 +16,7 @@ Les fichiers de broderie sont déposés en FTP ou téléchargés depuis emblibra
 - Accès réseau aux fichiers : FTP (plutôt que WebDAV), pour organiser dossiers et fichiers et renommer depuis Android (« Gestionnaire de fichiers + »), Nautilus ou l'explorateur Windows.
 - POC : au plus simple et au plus fiable. Framework Arduino. FTP = `xreef/SimpleFTPServer` (anonyme, port 21), actif uniquement en mode WiFi. Page de réglages et commutateur de mode : WebServer Arduino, port 80. (WebDAV abandonné : ESPWebDAV ne compile pas sur S2 / Arduino 3, `zonque/webdav-server` sans verrouillage et non maintenue.)
 - Clé USB : classe Arduino `USBMSC`, lecture/écriture (`isWritable(true)`) ; mode WiFi = `tud_disconnect()`, retour USB = `tud_connect()`. Mode USB au démarrage. Au démarrage, on attend que l'appareil branché ait reconnu la clé (événement USB « démarré », 5 s max pour le cas d'un simple chargeur) avant de lancer Wi-Fi, web, FTP et OTA : la reconnaissance se fait sans concurrence. (La tâche USB a déjà la priorité la plus haute ; l'événement d'éjection est ignoré car la brodeuse ne l'envoie peut-être pas.)
-- Partitions : T8 `min_spiffs.csv` (2 × 1,9 Mo pour le programme ; SPIFFS 128 Ko non utilisé) ; XIAO `default_8MB.csv` (par défaut de la carte).
+- Partitions : T8 `min_spiffs.csv` (2 × 1,9 Mo pour le programme ; SPIFFS 128 Ko non utilisé) ; XIAO `default_8MB.csv` (par défaut de la carte) ; T-Dongle `default_16MB.csv`.
 - OTA : ArduinoOTA depuis PlatformIO (`pio run -e ota -t upload`, cible <nom>.local, à reporter dans platformio.ini).
 - Mise à jour du firmware depuis la page web (bouton « Mise à jour du firmware » dans Réglage, mode WiFi) : programme compilé par GitHub Actions et publié en Release pour chaque carte à chaque version marquée (dépôt public DrX7FFF/Cloud2USB), téléchargé par l'ESP32 depuis la dernière Release puis écrit dans la seconde partition et redémarrage ; versions comparées avant.
 - Heure : NTP (`pool.ntp.org`, heure de Paris), affichée dans Réglage (sans heure, les fichiers écrits en FTP sont datés du 1er janvier).
@@ -38,7 +38,14 @@ Les fichiers de broderie sont déposés en FTP ou téléchargés depuis emblibra
 - USB-C relié directement à l'USB natif (GPIO19/20). Réglé en clé USB (TinyUSB), pas en port série : flash par câble en maintenant BOOT au branchement, sinon OTA.
 - Carte SD en natif 4 lignes (SD_MMC), module LC Studio (SD pleine taille) : CLK = D9 (GPIO8, broche SCK du module), CMD = D8 (GPIO7, MOSI), DAT0 = D10 (GPIO9, MISO), DAT1 = D1 (GPIO2, patte 8 du support), DAT2 = D2 (GPIO3, patte 9 du support), DAT3 = D7 (GPIO44, CS) ; module alimenté en 3V3. Module modifié : piste reliant les pattes 8 et 9 coupée, résistances de tirage 10 kΩ vers 3,3 V ajoutées sur DAT2 et DAT3 (d'origine sur CLK, CMD, DAT0, DAT1).
 - Choix du S3 : sur le T8 S2, la SD en SPI n'est pas viable avec le Wi-Fi connecté, même sans aucun trafic : écritures arrêtées avant la fin (9 fichiers sur 20 ; 0 sur 20 sans Wi-Fi ; données écrites justes), tests du 2026-11-27 avec `testsd/` (`./run.sh <étape> <nom>`). À refaire sur la XIAO. Mémoire interne du S2 trop juste aussi pour la connexion chiffrée.
-- À venir : LilyGO T-Dongle-S3-Plus (format clé, écran) : son propre environnement dans platformio.ini, même programme. Carte SD en natif 4 lignes (wiki LilyGO) : CLK GPIO12, CMD GPIO16, D0 GPIO14, D1 GPIO17, D2 GPIO21, D3 GPIO18.
+- LED orange intégrée sur GPIO21 (allumée à l'état bas).
+
+## Matériel : LilyGO T-Dongle-S3-Plus (environnements `tdongle`, `tdongle_ota`), format clé, écran
+- ESP32-S3, flash 16 Mo (QIO), PSRAM 8 Mo (OPI), double cœur (définition `boards/dongles3-plus.json` du dépôt `Xinyuan-LilyGO/T-Dongle-S3`, carte PlatformIO `esp32-s3-devkitc-1` + `qio_opi`).
+- Connecteur USB relié directement à l'USB natif, réglé en clé USB (TinyUSB) comme la XIAO.
+- Carte SD en natif 4 lignes (exemple `sd_card.ino` LilyGO) : CLK GPIO12, CMD GPIO16, D0 GPIO14, D1 GPIO17, D2 GPIO21, D3 GPIO18.
+- LED APA102 : données GPIO40, horloge GPIO39 (exemple `usb_mass_storage_led.ino`).
+- Broches SD et LED en options de compilation (`SD_PINS`, `LED_PIN`, `LED_CLK`), même programme pour toutes les cartes.
 
 ## Matériel : LilyGO T8 ESP32-S2 (V1.1, écran ST7789 1.14"), environnements `t8s2`, `ota`
 - ESP32-S2, 4 Mo flash, PSRAM 8 Mo, mono-cœur.
@@ -59,6 +66,7 @@ Les fichiers de broderie sont déposés en FTP ou téléchargés depuis emblibra
 - Le basculement WiFi → USB ne doit pas intervenir pendant une lecture de la brodeuse.
 
 ## Acquis (ne pas régresser)
+- Versions éprouvées : plateforme `espressif32@9.0.0`, cœur Arduino 4.0.0 (Release v0.2.5 du 2026-12-04 compilée par GitHub Actions, installée sur la XIAO depuis la page web).
 - Journal de debug du cœur : `-DCORE_DEBUG_LEVEL=2` ne suffit pas, la plateforme ajoute `-DCORE_DEBUG_LEVEL=0` après nos options → `build_unflags = -DCORE_DEBUG_LEVEL=0`.
 
 ## Points ouverts
