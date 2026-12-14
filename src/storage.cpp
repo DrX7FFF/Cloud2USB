@@ -14,7 +14,7 @@ static bool ok;
 
 static bool mountCard() {
 #ifdef SD_NATIVE
-  CARD.setPins(8, 7, 9, 2, 3, 44);  // CLK D9, CMD D8, DAT0 D10, DAT1 D1, DAT2 D2, DAT3 D7 (XIAO)
+  CARD.setPins(SD_PINS);  // CLK, CMD, DAT0, DAT1, DAT2, DAT3 (option de compilation)
   return CARD.begin("/sd", false);
 #else
   return SD.begin(10, SPI);
