@@ -1,0 +1,306 @@
+Delivered-To: destinataire@example.com
+Received: by 2002:a17:907:68a8:b0:c50:e068:e30 with SMTP id qy40csp11565096ejc;
+        Thu, 26 Nov 2026 14:08:11 -0800 (PST)
+X-Received: by 2002:ac8:5c95:0:b0:535:a5fb:67f5 with SMTP id d75a77b69052e-55d76addd32mr450471011cf.65.1795730891775;
+        Thu, 26 Nov 2026 14:08:11 -0800 (PST)
+ARC-Seal: i=2; a=rsa-sha256; t=1795730891; cv=pass;
+        d=google.com; s=arc-20260327;
+        b=CmRcp2lrgru5kVLH7JyCZ6O27yok7Y7J+bnP7ASAdkkux9LZuXgT6DLknm4zIdu7+E
+         qjEHUqBrYBVjkWCJnnjcGgtkuaIp6s3a+Z0U2OLOT2IscsVIz5EhyDYIpwVbzwJGeMd7
+         EeMkgyqnQWcwFQMdk6EAOJvJCE9q6Ox/WuWXEwxtK5z6pG+2OKlzw7oA46ONuKB7htpe
+         oN10voPZlIG89fxXXLaofaKBIanvhYtH3hVpU/7rIw12BwWxVIS7jfK0uPdhZTwipcx3
+         REnlhH2mS8BrfeFLdRc2fMK8dBr9Z4kfivUHBQSjkEQlI6CXHRyeh48s4jjbNPbkWz0w
+         sPVw==
+ARC-Message-Signature: i=2; a=rsa-sha256; c=relaxed/relaxed; d=google.com; s=arc-20260327;
+        h=to:subject:message-id:date:from:in-reply-to:references:mime-version
+         :dkim-signature;
+        bh=z1l7IYLA48pkC0jOkW5g5lBxXPisks9RD8UVVYGE/8g=;
+        fh=TxzrgUDXGFB3DMj3sbY+f7BpE4lFYaAfoQKCY4rSb40=;
+        b=A04M52g8duzel1MyxVmeKVY8nXi9/eq4Tz7tcbupNlGtRX7cQHMA83Rs9IUX1JEDPu
+         PtCQ3ym5vQMzNBVr7JUON2jMP6AYvq9dusWO4nK/WhKmeL8jIuhCvEf1JTig15sUFGbU
+         ZjPoRPjFSyTd35O0un/DuTNWcNPMbvVCxvmEvVo7vXAYIilXT5/6OCujPqbzqL0bNES5
+         cdzX/Akp3YvSfxKDN3rE5SYoxbIN3aZW5Wn1w4foxy16sQa/cVUtqHOxZ3IE8qTYipH8
+         KWr5ahnwzUOrKuFR1jHX7kp13WYbr0Rtbs2f2denFIsowEn8b7eeVAAj82HtI43uOS81
+         WJFQ==;
+        dara=google.com
+ARC-Authentication-Results: i=2; mx.google.com;
+       dkim=pass header.i=@gmail.com header.s=20260707 header.b=TbUHBgNC;
+       arc=pass (i=1);
+       spf=pass (google.com: domain of expediteur@example.com designates 209.85.220.41 as permitted sender) smtp.mailfrom=expediteur@example.com;
+       dmarc=pass (p=NONE sp=QUARANTINE dis=NONE) header.from=gmail.com;
+       dara=pass header.i=@gmail.com
+Return-Path: <expediteur@example.com>
+Received: from mail-sor-f41.google.com (mail-sor-f41.google.com. [209.85.220.41])
+        by mx.google.com with SMTPS id d75a77b69052e-55d78216414sor267283611cf.0.2026.11.26.14.08.11
+        for <destinataire@example.com>
+        (Google Transport Security);
+        Thu, 26 Nov 2026 14:08:11 -0800 (PST)
+Received-SPF: pass (google.com: domain of expediteur@example.com designates 209.85.220.41 as permitted sender) client-ip=209.85.220.41;
+Authentication-Results: mx.google.com;
+       dkim=pass header.i=@gmail.com header.s=20260707 header.b=TbUHBgNC;
+       arc=pass (i=1);
+       spf=pass (google.com: domain of expediteur@example.com designates 209.85.220.41 as permitted sender) smtp.mailfrom=expediteur@example.com;
+       dmarc=pass (p=NONE sp=QUARANTINE dis=NONE) header.from=gmail.com;
+       dara=pass header.i=@gmail.com
+ARC-Seal: i=1; a=rsa-sha256; t=1795730891; cv=none;
+        d=google.com; s=arc-20260327;
+        b=D9M+EtQ94aNDNPJa4Q+2WCbs+YXzhKrGDXSERaq/owTJsVCqwCYwopIk09TL47wIe6
+         NhrxV7K/lA8TTDiByOfTpG+r+HEMIxzLEryEPjZrgQ7c/XwY7s7oAA5N+66SZAcVTrR9
+         14VT7vZNe7AjERB0h28GCL2oBZ5ash8SZUYe0Xi+nWWcEjxgevTXuudCTHe+ge2LnpA6
+         iYmgO+9v4NUYVY8Wwl30i91YOa+2QS8cjVtx1h1pr4Y7V+paLucbQyKncas0BMcUd8Il
+         sVRX+qmD/YfmSON2CCuiohOEfmcGYneW3IemfMvrvc0gpEJJ4pfbGFKb7bwn/+6d9iun
+         D0xw==
+ARC-Message-Signature: i=1; a=rsa-sha256; c=relaxed/relaxed; d=google.com; s=arc-20260327;
+        h=to:subject:message-id:date:from:in-reply-to:references:mime-version
+         :dkim-signature;
+        bh=z1l7IYLA48pkC0jOkW5g5lBxXPisks9RD8UVVYGE/8g=;
+        fh=TxzrgUDXGFB3DMj3sbY+f7BpE4lFYaAfoQKCY4rSb40=;
+        b=WPmbar4rz9fCEdjMpqILA177sQ4jhXxcK9ZnmqSjHenB4TzLeNT83OtddI01ksxL9Y
+         G2/62HrWqhFyBnDtwdQ96K0trzOo/lqQP5wIjier6ZO8l2JPBo3nn0zxRXeACe5gu+Io
+         znAPcYzqInkBqw9P2LeuAG0EGSBjvG+0H8D6Zw4Lj+AeL3G3cYvjGmsvvcVsYFtE1rKP
+         1F7BVvJRYu3O1sUplaajq9+1Iru4hsfVEZhzvEqbhcR2w/qjWCI7U72tlydYkzIGK2n0
+         kvwenP1YwCWskV+ILaf3XT0YGgYCnHOs4QuLqisT/l3YxyHQy3gPcTmWMqMVyDhSY00b
+         0wiw==;
+        dara=google.com
+ARC-Authentication-Results: i=1; mx.google.com; arc=none
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=gmail.com; s=20260707; t=1795730891; x=1796335691; dara=google.com;
+        h=content-type:to:subject:message-id:date:from:in-reply-to:references
+         :mime-version:from:to:cc:subject:date:message-id:reply-to
+         :content-type;
+        bh=z1l7IYLA48pkC0jOkW5g5lBxXPisks9RD8UVVYGE/8g=;
+        b=TbUHBgNCMdw5fTNKz3pPYQArmKC6enfhlQRzxwXzJbDuy9qNQwUGpyN4SLn0KHBy6w
+         DXdBRC6BJx+ax9rikz4cyjh815AM3TkZfWg9fC0Y9QxOl8NHckR0OBGPHyBbboTUX3GC
+         6Ht+Dj9yzLPKLyLZru8ayWGXgacjA2KNGv3Gc1v8qTtLNnMtFHgD+bP2weq0pAtNK9d9
+         eiDUbcgOAoQxHFYj0eiZILgTTEPO1fUK+7tJIEVI/Js6N8lCQuUpWFLqbEtDV0bKJK1d
+         mBO4vRlylEn/5U5FPzh4DumgTDnyOGVpfmRtSHQBC4CLBJ64IccBQEQ46BZOQkq+rrcC
+         q3dg==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1795730891; x=1796335691;
+        h=content-type:to:subject:message-id:date:from:in-reply-to:references
+         :mime-version:x-gm-gg:x-gm-message-state:from:to:cc:subject:date
+         :message-id:reply-to:content-type;
+        bh=z1l7IYLA48pkC0jOkW5g5lBxXPisks9RD8UVVYGE/8g=;
+        b=ahwnBgGBXEp7NgUgnPsVk9Jlu2+ZvMkfFeyPx7lY9KUMQjzynqbk2/MDFENEf1vte/
+         BbZ4wsLkkWkpixNyThUWo/J71ihjh4fsaTAYkwBYSQdI0bOIb147Kt3yYvCUgHzMk5zy
+         p55sFNdXyhwe7nRReBZAlpfGwPE4VAish7qSwxdOxkG7DTdmo86aWlPgs4tam+lW95Nv
+         TVP3ISAeJuoovCYXeZuGYx4/rV1OOSeJre6YwQEEasnjxdhwylK4fns6Cilnii8iq7HY
+         0flCQ5L80E6QdeH9y7/2nrKPIEdNq43E4ULkdKEqZaYKyOtAycyCQJFvNc2fuhVyTjG2
+         Asjw==
+X-Gm-Message-State: APuU4Z8PVukypngTVYAgy3aNXYE7FwoRwVNBkpHQ+14wXQGO1iwfnY8y
+	3YraeqUTWLZfQ5O8HAsWI6i4FMFiyC0OgQRUQzyyhYTw/RT3Kdr6/Bv2rALCbipcVS5hUAUE9Gd
+	EZ2knoGh7cjyqM1LFDDO6R/92C7vqTo8eaQ==
+X-Gm-Gg: AZFdTZdFQr+ozj1574wgVDHJdsCOaGGUi5Je+V+Z5YkaVPbQKWSW6/UNxWxkWu7rQcn
+	MDdQdZvj3oMTQ0qFekfgZAvM8Q8P96Gx6gJnfrlmNo6fz0618Vf3eF1tJJEwwVD6i/DLd8TrPi5
+	wt/K5ApEE8sVRi5sHYOnBgKjlB9uctgfmvMKITP7QEMs7Ls29ojvHdzf6DBoIbzTCYEPWohZ8u6
+	zyvqSLTk18h+axG/WPb9Q5bPVTS2gh/KKkkOMqzJ9eic8Yk0GZwozzYVhNFVE4FksPocvSRDUhF
+	ilIVugurnpv72vN+1a/qwHbYvCKgO4lEn88trhPJqH2aNx+vS/qv9QEA07ALhW2WVQ1Xv+QeP2X
+	pENH3TrZhH5O5v9k8OVVsTd7iKMpTy7tZkbfLJLM6KF+cE2Eko4kW0/qDODtoDLBsS+yGZNmCzt
+	GX26NduUSWXI9gsYVh
+X-Received: by 2002:a05:622a:1386:b0:536:6ee1:a106 with SMTP id
+ d75a77b69052e-55d76ad3f7amr427308221cf.64.1795730891168; Thu, 26 Nov 2026
+ 14:08:11 -0800 (PST)
+MIME-Version: 1.0
+References: <E1030004-18EBB680286622E5-B9FBA5E5@shopify.com>
+In-Reply-To: <E1030004-18EBB680286622E5-B9FBA5E5@shopify.com>
+From: Expediteur <expediteur@example.com>
+Date: Thu, 26 Nov 2026 23:08:00 +0100
+X-Gm-Features: Aa3M54qGj7xW2skR2U9fd41BnMravfsPQsc2mo3JBAv7MomsKJILK8Wm9llH8tY
+Message-ID: <CADj4H4_n9dJuWSpB0kRCB74eSGs3rGZw+oRWkHfbHQffVY2r2g@mail.gmail.com>
+Subject: Fwd: 123456 is your code
+To: Destinataire <destinataire@example.com>
+Content-Type: multipart/alternative; boundary="000000000000e161180661352d80"
+
+--000000000000e161180661352d80
+Content-Type: text/plain; charset="UTF-8"
+Content-Transfer-Encoding: quoted-printable
+
+---------- Forwarded message ---------
+De : Embroidery Library <support@emblibrary.com>
+Date: jeu. 26 nov. 2026 =C3=A0 22:45
+Subject: 123456 is your code
+To: <expediteur@example.com>
+
+
+[image: Embroidery Library Logo]
+Your verification code:
+123456
+
+This code can only be used once. It expires in 15 minutes.
+
+=C2=A9 Embroidery Library
+Privacy policy <https://emblibrary.com/policies/privacy-policy> Terms of
+service <https://emblibrary.com/policies/terms-of-service>
+
+--000000000000e161180661352d80
+Content-Type: text/html; charset="UTF-8"
+Content-Transfer-Encoding: quoted-printable
+
+<div dir=3D"auto"></div><br><div class=3D"gmail_quote gmail_quote_container=
+"><div dir=3D"ltr" class=3D"gmail_attr">---------- Forwarded message ------=
+---<br>De=C2=A0: <strong class=3D"gmail_sendername" dir=3D"auto">Embroidery=
+ Library</strong> <span dir=3D"auto">&lt;<a href=3D"mailto:support@emblibra=
+ry.com">support@emblibrary.com</a>&gt;</span><br>Date: jeu. 26 nov. 2026 =
+=C3=A0 22:45<br>Subject: 123456 is your code<br>To:  &lt;<a href=3D"mailto:=
+expediteur@example.com">expediteur@example.com</a>&gt;<br></div><br><br><u></u>
+   =20
+   =20
+   =20
+   =20
+   =20
+   =20
+   =20
+
+   =20
+     =20
+   =20
+ =20
+
+  <div style=3D"height:100%;width:100%;font-size:14px;font-weight:400;line-=
+height:20px;text-transform:initial;letter-spacing:initial;color:#202223;fon=
+t-family:-apple-system,BlinkMacSystemFont,San Francisco,Segoe UI,Roboto,Hel=
+vetica Neue,sans-serif;margin:0;padding:0" bgcolor=3D"#fafafa">
+    <table class=3D"m_-8551328823006917588mail-body" role=3D"presentation" =
+dir=3D"ltr" style=3D"width:100%;border-collapse:collapse;border-spacing:0;m=
+argin-top:0;margin-bottom:0;text-align:center;padding:0" cellpadding=3D"0" =
+cellspacing=3D"0">
+      <tbody>
+        <tr style=3D"margin-top:0;margin-bottom:0;padding:0">
+          <td style=3D"margin-top:0;margin-bottom:0;padding:0;border-width:=
+0"></td>
+          <td style=3D"margin-top:0;margin-bottom:0;width:470px;padding:0;b=
+order-width:0">
+            <table class=3D"m_-8551328823006917588mail-body__content" role=
+=3D"presentation" dir=3D"ltr" style=3D"width:100%;border-collapse:initial;b=
+order-spacing:0;max-width:660px;text-align:inherit;border-radius:0;overflow=
+:hidden;margin:20px auto 0;padding:0;border:1px none #c9cccf" cellpadding=
+=3D"0" cellspacing=3D"0">
+              <tbody>
+                <tr style=3D"margin-top:0;margin-bottom:0;padding:0">
+                  <td style=3D"margin-top:0;margin-bottom:0;height:8px;bord=
+er-top-style:solid;border-top-left-radius:var(--p-border-radius-base);borde=
+r-top-right-radius:var(--p-border-radius-base);border-left-style:solid;bord=
+er-right-style:solid;padding:0;border-color:transparent;border-width:0" bgc=
+olor=3D"#ffffff"></td>
+                </tr>
+                <tr style=3D"margin-top:0;margin-bottom:0;padding:0">
+                  <td style=3D"margin-top:0;margin-bottom:0;border-bottom-s=
+tyle:solid;border-bottom-left-radius:var(--p-border-radius-base);border-bot=
+tom-right-radius:var(--p-border-radius-base);border-left-style:solid;border=
+-right-style:solid;padding:0;border-color:transparent;border-width:0" bgcol=
+or=3D"#ffffff">
+                    <table class=3D"m_-8551328823006917588mail-sections" ro=
+le=3D"presentation" dir=3D"ltr" style=3D"width:100%;border-collapse:collaps=
+e;border-spacing:0;margin-top:0;margin-bottom:0;padding:0" cellpadding=3D"0=
+" cellspacing=3D"0">
+                      <tbody>
+                        <tr style=3D"margin-top:0;margin-bottom:0;padding:0=
+">
+                          <td style=3D"margin-top:0;margin-bottom:0;padding=
+:20px;border-color:transparent;border-width:0" bgcolor=3D"#ffffff">
+                              <img alt=3D"Embroidery Library Logo" id=3D"m_=
+-8551328823006917588shop-logo" width=3D"247" src=3D"https://cdn.shopify.com=
+/s/files/1/0892/9181/7260/files/embroidery-library-logo_247x@2x.svg?v=3D700=
+22.webp" style=3D"height:auto;line-height:0;outline:none;text-decoration:no=
+ne;vertical-align:top;max-width:100%;border-width:0">
+                            <table role=3D"presentation" style=3D"width:100=
+%;border-collapse:collapse;border-spacing:0;margin-top:0;margin-bottom:0;pa=
+dding:0" cellpadding=3D"0" cellspacing=3D"0"><tbody></tbody></table>
+                            <table role=3D"presentation" style=3D"width:100=
+%;border-collapse:collapse;border-spacing:0;margin-top:0;margin-bottom:0;pa=
+dding:0" cellpadding=3D"0" cellspacing=3D"0">
+                              <tbody>
+                                <tr style=3D"margin-top:0;margin-bottom:0;p=
+adding:0">
+                                  <td style=3D"margin-top:0;margin-bottom:0=
+;padding:50px 8px 0;border-color:transparent;border-width:0" bgcolor=3D"#ff=
+ffff">
+                                    <table role=3D"presentation" style=3D"w=
+idth:100%;border-collapse:collapse;border-spacing:0;margin-top:0;margin-bot=
+tom:0;padding:0" cellpadding=3D"0" cellspacing=3D"0">
+                                      <tbody>
+                                        <tr style=3D"margin-top:0;margin-bo=
+ttom:0;padding:0">
+                                          <td style=3D"margin-top:0;margin-=
+bottom:0;padding:0;border-color:transparent;border-width:0" bgcolor=3D"#fff=
+fff">
+                                            <h1 style=3D"margin-top:0;margi=
+n-bottom:0;font-size:15px;font-weight:400;line-height:20px;text-transform:i=
+nitial;letter-spacing:initial;padding:0">Your verification code:</h1>
+                                          </td>
+                                        </tr>
+                                        <tr style=3D"margin-top:0;margin-bo=
+ttom:0;padding:0">
+                                          <td style=3D"margin-top:0;margin-=
+bottom:0;padding:16px 0 0;border-color:transparent;border-width:0" bgcolor=
+=3D"#ffffff">
+                                            <h2 class=3D"m_-855132882300691=
+7588mail-token" dir=3D"ltr" style=3D"margin-top:0;margin-bottom:0;font-size=
+:15px;font-weight:400;line-height:20px;text-transform:initial;letter-spacin=
+g:8px;text-indent:8px;padding:0">123456</h2>
+                                          </td>
+                                        </tr>
+                                        <tr style=3D"margin-top:0;margin-bo=
+ttom:0;padding:0">
+                                          <td style=3D"margin-top:0;margin-=
+bottom:0;padding:16px 0 0;border-color:transparent;border-width:0" bgcolor=
+=3D"#ffffff">
+                                            <p style=3D"margin-top:0;margin=
+-bottom:0;padding:0">This code can only be used once. It expires in 15 minu=
+tes.</p>
+                                          </td>
+                                        </tr>
+                                      </tbody>
+                                    </table>
+                                  </td>
+                                </tr>
+                              </tbody>
+                            </table>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </td>
+          <td style=3D"margin-top:0;margin-bottom:0;padding:0;border-width:=
+0"></td>
+        </tr>
+      </tbody>
+    </table>
+   =20
+      <table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" role=3D"prese=
+ntation" dir=3D"ltr" style=3D"width:100%;border-collapse:collapse;border-sp=
+acing:0;font-size:12px;line-height:20px;color:#6d7175;max-width:470px;margi=
+n:32px auto 0;padding:0">
+        <tbody>
+          <tr style=3D"margin-top:0;margin-bottom:0;padding:0">
+            <td align=3D"center" style=3D"margin-top:0;margin-bottom:0;padd=
+ing:0 20px;border-width:0">
+              <p style=3D"margin-top:0;margin-bottom:0;padding:0">
+                =C2=A9 <span dir=3D"auto">Embroidery Library</span>
+              </p>
+            </td>
+          </tr>
+            <tr style=3D"margin-top:0;margin-bottom:0;padding:0">
+              <td align=3D"center" style=3D"margin-top:0;margin-bottom:0;pa=
+dding:8px 20px 20px;border-width:0">
+                  <a href=3D"https://emblibrary.com/policies/privacy-policy=
+" style=3D"margin-top:0;margin-bottom:0;color:#2c6ecb;text-decoration:none;=
+padding:0" target=3D"_blank" rel=3D"noreferrer">Privacy policy</a>
+                  <a href=3D"https://emblibrary.com/policies/terms-of-servi=
+ce" style=3D"margin-top:0;margin-bottom:0;color:#2c6ecb;text-decoration:non=
+e;padding:0 0 0 1.4rem" target=3D"_blank" rel=3D"noreferrer">Terms of servi=
+ce</a>
+              </td>
+            </tr>
+        </tbody>
+      </table>
+   =20
+ =20
+
+</div></div>
+
+--000000000000e161180661352d80--

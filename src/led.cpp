@@ -22,11 +22,11 @@ extern "C" DRESULT __wrap_ff_disk_write(BYTE pdrv, const BYTE *buff, LBA_t secto
 }
 
 static void setLed(bool on) {
-#ifdef LED_CLK  // APA102 : trame de début, LED (luminosité 4/31, blanc), trame de fin
+#ifdef LED_CLK  // APA102 : trame de début, LED (luminosité 4/31, vert), trame de fin
   static int last = -1;
   if (on == last) return;
   last = on;
-  uint8_t f[] = {0, 0, 0, 0, uint8_t(on ? 0xE4 : 0xE0), 255, 255, 255, 0xFF, 0xFF, 0xFF, 0xFF};
+  uint8_t f[] = {0, 0, 0, 0, uint8_t(on ? 0xE4 : 0xE0), 0, 255, 0, 0xFF, 0xFF, 0xFF, 0xFF};
   for (uint8_t b : f) shiftOut(LED_PIN, LED_CLK, MSBFIRST, b);
 #else
   digitalWrite(LED_PIN, !on);  // allumée à l'état bas (XIAO)
