@@ -29,7 +29,7 @@ static String status, report, code;
 static volatile size_t received;
 
 // Journal d'avancement : l'étape en cours (status) passe dans report, figée avec ses Ko, quand la suivante commence
-static String line() { return received ? status + " — " + String(received / 1024) + " Ko" : status; }
+static String line() { return received ? status + " - " + String(received / 1024) + " ko" : status; }
 static void step(const String &s) {  // verrou déjà pris
   if (status.length()) report += line() + "\n";
   status = s;
@@ -70,6 +70,11 @@ static void saveJar() {
   p.begin("emb", false);
   p.putBytes("jar", txt.c_str(), txt.length());
   p.end();
+}
+
+void embClearSession() {
+  jar.clear();
+  saveJar();
 }
 
 static void storeCookie(const String &host, const String &h) {
@@ -221,7 +226,7 @@ static String urlDecode(const String &s) {
 
 // Connexion : e-mail, puis code reçu par e-mail. Renvoie une erreur, ou "".
 static String login(const String &email) {
-  setStatus("Connexion au site…");
+  setStatus("Connexion au site...");
   jar.clear();
   Resp r = request(ACC + "/orders", "GET", "", HTML);
   String canon = between(r.body, "data-serialized-id=\"canonical-login-url\">", '<');
@@ -275,7 +280,7 @@ static String login(const String &email) {
   {
     std::lock_guard<std::mutex> l(mtx);
     state = EmbState::Running;
-    step("Vérification du code…");
+    step("Vérification du code...");
   }
 
   p["step"] = "code";
@@ -473,7 +478,7 @@ static String syncOrders() {
   String since = settings.since.length() == 10 ? settings.since + "T00:00:00Z" : settings.since;
 
   ACC = settings.site.length() ? settings.site : EMB_SITE;
-  setStatus("Connexion…");
+  setStatus("Connexion...");
   loadJar();
   token = accessToken();
   if (token.isEmpty()) {
@@ -495,7 +500,7 @@ static String syncOrders() {
   char q[64];
   snprintf(q, sizeof q, "processed_at:>='%04d-%02d-%02dT00:00:00+%02ld:00'", y, m, dd, offset);
 
-  setStatus("Liste des commandes…");
+  setStatus("Liste des commandes...");
   std::vector<Order> orders;
   String client, after;
   do {
@@ -537,7 +542,7 @@ static String syncOrders() {
     int jefs = 0;  // , imgs = 0;
     for (size_t i = 0; i < o.items.size(); i++) {
       Item &it = o.items[i];
-      setStatus(String(name) + " : motif " + (i + 1) + "/" + o.items.size() + " (" + it.name + ")");
+      setStatus(String(name) + " - " + (i + 1) + "/" + o.items.size() + " - " + it.name);
       why = "pas de motif à télécharger";
       int n = it.variant.length() && it.qty > 0 ? downloadJef(client, o.id, it.variant, dir) : -1;
       if (n < 0) { manual += "  à télécharger à la main : " + it.name + " [" + why + "]\n"; continue; }
@@ -546,7 +551,7 @@ static String syncOrders() {
       // else if (it.image.length()) manual += "  image non téléchargée : " + it.name + " [" + why + "]\n";
     }
     manual.trim();
-    setStatus(String(name) + " : " + jefs + " .jef" /* + ", " + imgs + " images" */ + (manual.length() ? "\n  " + manual : ""));
+    setStatus(String(jefs) + (jefs > 1 ? " fichiers .jef" : " fichier .jef") /* + ", " + imgs + " images" */ + (manual.length() ? "\n  " + manual : ""));
     since = o.at;
     settings.since = since;
     saveSettings();
@@ -570,7 +575,7 @@ static void run(void *) {
     journal.close();
     std::lock_guard<std::mutex> l(mtx);
     state = EmbState::Idle;
-    step(e.isEmpty() ? String("Téléchargement terminé.") : String("Erreur : " + e));
+    step(e.isEmpty() ? String("Synchro terminée.") : String("Erreur : " + e));
   }
   vTaskDelete(nullptr);
 }

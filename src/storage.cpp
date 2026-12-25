@@ -66,18 +66,21 @@ bool startStorage() {
 }
 
 void setMode(Mode m) {
+  Mode was = current;
   current = m;
-  if (m == Mode::Network) {
-    tud_disconnect();
-    CARD.end();  // relit la carte modifiée par l'appareil USB
-    ok = mountCard();
-    ftp.begin();
-  } else {
-    ftp.end();
+  if (was == Mode::WiFi) ftp.end();
+  if (m == Mode::USB) {
     CARD.end();
     present();
     tud_connect();
+    return;
   }
+  if (was == Mode::USB) {
+    tud_disconnect();
+    CARD.end();  // relit la carte modifiée par l'appareil USB
+    ok = mountCard();
+  }
+  if (m == Mode::WiFi) ftp.begin();
 }
 
 Mode mode() { return current; }
@@ -86,7 +89,7 @@ bool cardOk() { return ok; }
 
 bool handleFtp() {
   static uint8_t prev;
-  if (current != Mode::Network) return false;
+  if (current != Mode::WiFi) return false;
   uint8_t s = ftp.handleFTP();  // état : commande, transfert (bits 3 à 5), connexion de données
   bool active = s != prev || (s >> 3 & 7);
   prev = s;

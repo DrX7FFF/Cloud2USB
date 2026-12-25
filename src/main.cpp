@@ -10,6 +10,7 @@
 #include "emb.h"
 #include "sdtest.h"
 #include "usbtrace.h"
+#include "screen.h"
 
 void setup() {
 #ifdef TLS_EXTMEM
@@ -18,6 +19,7 @@ void setup() {
   startLed();
   startStorage();
   loadSettings();
+  startScreen();
   // Connexion à la box (réseau mémorisé par le pilote Wi-Fi), sinon point d'accès "Cloud2USB"
   WiFi.setHostname(deviceName().c_str());
   WiFi.mode(WIFI_STA);
@@ -38,8 +40,12 @@ void setup() {
 
 void loop() {
   handleWeb();
+  handleScreen();
   ArduinoOTA.handle();
+  static bool syncing;  // mode Synchro : synchro lancée, retour en mode USB à la fin
+  if (mode() == Mode::Sync && !syncing) syncing = true, embStart();
+  else if (syncing && embState() == EmbState::Idle) syncing = false, setMode(Mode::USB);
   static uint32_t idle;  // début de l'inactivité en mode WiFi
-  if (handleFtp() || mode() == Mode::USB || embState() != EmbState::Idle || sdTestRunning()) idle = millis();
+  if (handleFtp() || mode() != Mode::WiFi || sdTestRunning()) idle = millis();
   else if (settings.usbReturn && millis() - idle >= settings.usbReturn * 60000UL) setMode(Mode::USB);  // coupe aussi le FTP (221 Goodbye au client)
 }
