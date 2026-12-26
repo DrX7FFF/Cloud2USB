@@ -16,8 +16,8 @@
 static constexpr int W = 160, H = 80, TXT_X = 46, TXT_W = W - TXT_X - 1;  // TXT_X, TXT_W : début et largeur du texte à droite de l'icône
 static constexpr int PIN[] = {LCD_PINS};
 static gpio_num_t pin(int i) { return gpio_num_t(PIN[i]); }  // MOSI, CLK, CS, DC, RST, rétroéclairage (allumé à l'état bas)
-static constexpr uint32_t PINK = 0xF03C78, CYAN = 0x00BED2, TEAL = 0x00A096,
-  VIOLET = 0x5A50DC, GREEN = 0x149646, LIME = 0x8CC828, RED = 0xC81E1E, CORAL = 0xF05A3C;
+static constexpr uint32_t PINK = 0xF03C78, CYAN = 0x00BED2,
+  GREEN = 0x149646, LIME = 0x8CC828, RED = 0xC81E1E, CORAL = 0xF05A3C;
 static GFXcanvas16 canvas(W, H);
 static U8G2_FOR_ADAFRUIT_GFX u8;
 static esp_lcd_panel_handle_t panel;
@@ -28,7 +28,7 @@ static View view;
 static int page;  // écran parcouru : 0 Logo, 1 Info, 2 Synchro, 3 Dossier
 static uint32_t lastAction, pressStart;
 static String shown;  // contenu affiché, redessiné quand il change
-static bool pressed, used, on = true;  // on : rétroéclairage allumé  // used : appui de 3 s déjà pris en compte, attente du relâchement
+static bool pressed, used, on = true;  // used : appui déjà pris en compte, attente du relâchement ; on : rétroéclairage allumé
 
 static void font(const uint8_t *f) {  // setFont remet le texte avec fond : texte sans fond rétabli
   u8.setFont(f);
@@ -267,6 +267,4 @@ void screenOrientation() {
   esp_lcd_panel_mirror(panel, settings.flip, !settings.flip);
   shown = "";
 }
-
-const uint16_t *screenImage() { return canvas.getBuffer(); }
 #endif

@@ -39,7 +39,7 @@ static void present() {
   msc.begin(ok ? CARD.numSectors() : 0, 512);
 }
 
-bool startStorage() {
+void startStorage() {
   msc.vendorID("Momoky");
   msc.productID("SD");
   msc.productRevision("1.0");
@@ -50,7 +50,6 @@ bool startStorage() {
   USB.begin();
   // Laisse l'appareil branché reconnaître la clé avant de lancer le reste (5 s max : simple chargeur).
   for (uint32_t t = millis(); !USB && millis() - t < 5000;) delay(10);
-  return ok;
 }
 
 void setMode(Mode m) {

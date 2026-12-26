@@ -3,8 +3,8 @@
 // USB : clé USB ; Sync : carte à l'ESP32, synchro ; WiFi : carte à l'ESP32, FTP
 enum class Mode { USB, Sync, WiFi };
 
-// Monte la SD et l'expose en clé USB lecture seule. Renvoie false si pas de SD.
-bool startStorage();
+// Monte la SD et l'expose en clé USB (lecture/écriture).
+void startStorage();
 bool cardOk();  // carte SD montée
 void setMode(Mode m);
 Mode mode();

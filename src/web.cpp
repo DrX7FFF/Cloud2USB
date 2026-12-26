@@ -299,20 +299,6 @@ static void broadcast(void *) {  // tâche du serveur : état envoyé à tous le
     if (httpd_ws_get_fd_info(server, fds[i]) == HTTPD_WS_CLIENT_WEBSOCKET) httpd_ws_send_frame_async(server, fds[i], &f);
 }
 
-#ifdef LCD_PINS
-static esp_err_t screenBmp(httpd_req_t *r) {  // image de l'écran en BMP 16 bits (RGB565), lignes de haut en bas
-  constexpr uint32_t W = 160, H = 80, N = W * H * 2;
-  uint8_t h[66] = {'B', 'M'};
-  auto put = [&](int at, uint32_t v) { memcpy(h + at, &v, 4); };
-  put(2, sizeof h + N), put(10, sizeof h), put(14, 40), put(18, W), put(22, -H), put(26, 1 | 16 << 16), put(30, 3), put(34, N);
-  put(54, 0xF800), put(58, 0x07E0), put(62, 0x001F);
-  httpd_resp_set_type(r, "image/bmp");
-  httpd_resp_send_chunk(r, (const char *)h, sizeof h);
-  httpd_resp_send_chunk(r, (const char *)screenImage(), N);
-  return httpd_resp_send_chunk(r, nullptr, 0);
-}
-#endif
-
 void startWeb() {
   httpd_config_t c = HTTPD_DEFAULT_CONFIG();
   c.stack_size = 8192;
@@ -329,9 +315,6 @@ void startWeb() {
   };
   for (const char *p : {"/", "/reglage"}) on(p, pageGet);
   on("/ws", wsHandler, true);
-#ifdef LCD_PINS
-  on("/ecran.bmp", screenBmp);
-#endif
 }
 
 void handleWeb() {

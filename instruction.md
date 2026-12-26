@@ -57,7 +57,6 @@ Les fichiers de broderie sont déposés en FTP ou téléchargés depuis emblibra
   Écrans Synchro et Dossier, bouton maintenu : le fond se remplit de gauche à droite pendant 3 s (5 s jusqu'au 2026-12-25). Relâché avant la fin : le remplissage repart de 0 et les 20 s repartent. Maintenu 3 s : la fonction de l'écran se lance :
   - Synchro : passage en mode WiFi puis téléchargement des nouveaux achats ; les étapes en cours s'affichent à l'écran.
   - Dossier : passage en mode WiFi ; l'écran « Mode Dossier » reste affiché jusqu'à la désactivation (à affiner à l'utilisation).
-  Chaque écran est une image en mémoire, servie telle quelle à la page web.
 
 ## Brodeuse : Elna eXpressive 830 (équivalent Janome MC500E / elna 830E)
 - Fichiers lus : `.jef` uniquement.

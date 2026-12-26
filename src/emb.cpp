@@ -549,8 +549,6 @@ static String syncOrders() {
 }
 
 static void run(void *) {
-  setenv("TZ", "CET-1CEST,M3.5.0,M10.5.0/3", 1);
-  tzset();
   if (journalOn) {
     CARD.mkdir("/_Momoky_");
     journal = CARD.open("/_Momoky_/journal.txt", FILE_WRITE);
