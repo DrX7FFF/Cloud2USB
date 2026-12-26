@@ -5,7 +5,7 @@
 #include <NetworkClientSecure.h>
 #include <ArduinoJson.h>
 #include <Preferences.h>
-#include "card.h"
+#include <SD_MMC.h>
 #include <algorithm>
 #include <map>
 #include <mutex>
@@ -391,7 +391,7 @@ static int extractJef(File &z, const String &dir) {
       jefs = -1;
       break;
     }
-    File f = CARD.open(dir + "/" + name.substring(name.lastIndexOf('/') + 1), FILE_WRITE);
+    File f = SD_MMC.open(dir + "/" + name.substring(name.lastIndexOf('/') + 1), FILE_WRITE);
     bool opened = f;
     size_t w = opened ? f.write(out, us) : 0;
     f.close();
@@ -423,8 +423,8 @@ static int downloadJef(const String &client, const String &order, const String &
   String url = j["downloadUrl"] | "";
   if (url.isEmpty()) return -1;
   // ZIP reçu dans un fichier temporaire : pas de limite de taille liée à la mémoire
-  CARD.mkdir("/_Momoky_");
-  File f = CARD.open(TMP_ZIP, FILE_WRITE);
+  SD_MMC.mkdir("/_Momoky_");
+  File f = SD_MMC.open(TMP_ZIP, FILE_WRITE);
   if (!f) {
     why = "ouverture du ZIP temporaire";
     return -1;
@@ -436,23 +436,23 @@ static int downloadJef(const String &client, const String &order, const String &
   why = "réception du ZIP (" + codeText(c) + ", " + String(received) + " o)";
   int n = -1;
   if (c == 200) {
-    File z = CARD.open(TMP_ZIP, FILE_READ);
+    File z = SD_MMC.open(TMP_ZIP, FILE_READ);
     if (z) n = extractJef(z, dir);
     z.close();
   }
-  CARD.remove(TMP_ZIP);
+  SD_MMC.remove(TMP_ZIP);
   return n;
 }
 
 static bool saveImage(const String &url, const String &sku, const String &dir) {
   String path = url.substring(0, url.indexOf('?') < 0 ? url.length() : url.indexOf('?'));
   String file = dir + "/" + sku + path.substring(path.lastIndexOf('.'));
-  File f = CARD.open(file, FILE_WRITE);
+  File f = SD_MMC.open(file, FILE_WRITE);
   int c = f ? request(url, "GET", "", {{"Accept", "*/*"}}, &f).code : 0;
   bool ok = c == 200;
   why = f ? codeText(c) + ", " + String(f.size()) + " o écrits" : String("ouverture du fichier");
   f.close();
-  if (!ok) CARD.remove(file);
+  if (!ok) SD_MMC.remove(file);
   return ok;
 }
 
@@ -524,8 +524,8 @@ static String syncOrders() {
     char name[32];
     snprintf(name, sizeof name, "%s %02d", day, r);
     String dir = settings.dir + "/" + name, manual;
-    for (int i = dir.indexOf('/', 1); i > 0; i = dir.indexOf('/', i + 1)) CARD.mkdir(dir.substring(0, i));
-    CARD.mkdir(dir);
+    for (int i = dir.indexOf('/', 1); i > 0; i = dir.indexOf('/', i + 1)) SD_MMC.mkdir(dir.substring(0, i));
+    SD_MMC.mkdir(dir);
     int jefs = 0;  // , imgs = 0;
     for (size_t i = 0; i < o.items.size(); i++) {
       Item &it = o.items[i];
@@ -550,8 +550,8 @@ static String syncOrders() {
 
 static void run(void *) {
   if (journalOn) {
-    CARD.mkdir("/_Momoky_");
-    journal = CARD.open("/_Momoky_/journal.txt", FILE_WRITE);
+    SD_MMC.mkdir("/_Momoky_");
+    journal = SD_MMC.open("/_Momoky_/journal.txt", FILE_WRITE);
     jlog("Début (" + memInfo() + ")\n");
   }
   {  // verrou et texte libérés avant la fin de la tâche

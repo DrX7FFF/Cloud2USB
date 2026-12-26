@@ -4,9 +4,8 @@
 #include <WiFi.h>
 #include <Adafruit_GFX.h>
 #include <U8g2_for_Adafruit_GFX.h>
-#include <esp_lcd_panel_io.h>
-#include <esp_lcd_panel_ops.h>
-#include "esp_lcd_st7735.h"
+#include <Adafruit_ST7735.h>
+#include <SPI.h>
 #include "storage.h"
 #include "emb.h"
 #include "sdtest.h"
@@ -14,14 +13,12 @@
 #include "modes.h"
 
 static constexpr int W = 160, H = 80, TXT_X = 46, TXT_W = W - TXT_X - 1;  // TXT_X, TXT_W : début et largeur du texte à droite de l'icône
-static constexpr int PIN[] = {LCD_PINS};
-static gpio_num_t pin(int i) { return gpio_num_t(PIN[i]); }  // MOSI, CLK, CS, DC, RST, rétroéclairage (allumé à l'état bas)
+static constexpr int PIN[] = {LCD_PINS};  // MOSI, CLK, CS, DC, RST, rétroéclairage (allumé à l'état bas)
 static constexpr uint32_t PINK = 0xF03C78, CYAN = 0x00BED2,
   GREEN = 0x149646, LIME = 0x8CC828, RED = 0xC81E1E, CORAL = 0xF05A3C;
 static GFXcanvas16 canvas(W, H);
 static U8G2_FOR_ADAFRUIT_GFX u8;
-static esp_lcd_panel_handle_t panel;
-static uint16_t *tx;  // image envoyée à l'écran (octets inversés)
+static Adafruit_ST7735 tft(PIN[2], PIN[3], PIN[4]);
 
 enum class View { Browse, Sync, Summary, Folder };
 static View view;
@@ -187,14 +184,12 @@ static void draw(int lit) {
     case View::Summary: summary(); break;
     case View::Folder: card(modeColor(Mode::WiFi), PINK, 'd', "Partagé", {}, lit); break;
   }
-  const uint16_t *p = canvas.getBuffer();
-  for (int i = 0; i < W * H; i++) tx[i] = p[i] << 8 | p[i] >> 8;  // l'écran attend l'octet fort en premier
-  esp_lcd_panel_draw_bitmap(panel, 0, 0, W, H, tx);
+  tft.drawRGBBitmap(0, 0, canvas.getBuffer(), W, H);
 }
 
 static void backlight(bool b) {
   on = b;
-  digitalWrite(pin(5), !b);  // allumé à l'état bas
+  digitalWrite(PIN[5], !b);  // allumé à l'état bas
 }
 
 static void longPress() {  // bouton maintenu 3 s ; l'écran suit ensuite le mode (handleScreen)
@@ -238,33 +233,18 @@ void handleScreen() {
 
 void startScreen() {
   pinMode(BTN_PIN, INPUT_PULLUP);
-  pinMode(pin(5), OUTPUT);
-  digitalWrite(pin(5), LOW);  // rétroéclairage allumé
-  spi_bus_config_t bus = ST7735_PANEL_BUS_SPI_CONFIG(pin(1), pin(0), W * H * 2);
-  spi_bus_initialize(SPI2_HOST, &bus, SPI_DMA_CH_AUTO);
-  esp_lcd_panel_io_spi_config_t ioc = ST7735_PANEL_IO_SPI_CONFIG(pin(2), pin(3), nullptr, nullptr);
-  esp_lcd_panel_io_handle_t io;
-  esp_lcd_new_panel_io_spi((esp_lcd_spi_bus_handle_t)SPI2_HOST, &ioc, &io);
-  esp_lcd_panel_dev_config_t pc{};
-  pc.reset_gpio_num = pin(4);
-  pc.rgb_ele_order = LCD_RGB_ELEMENT_ORDER_BGR;
-  pc.bits_per_pixel = 16;
-  esp_lcd_new_panel_st7735(io, &pc, &panel);
-  esp_lcd_panel_reset(panel);
-  esp_lcd_panel_init(panel);
-  esp_lcd_panel_invert_color(panel, true);
-  esp_lcd_panel_set_gap(panel, 1, 26);  // réglages de l'exemple LilyGO, écran à l'horizontale
-  esp_lcd_panel_swap_xy(panel, true);
+  pinMode(PIN[5], OUTPUT);
+  digitalWrite(PIN[5], LOW);  // rétroéclairage allumé
+  SPI.begin(PIN[1], -1, PIN[0]);
+  tft.initR(INITR_MINI160x80_PLUGIN);
   screenOrientation();
-  esp_lcd_panel_disp_on_off(panel, true);
-  tx = (uint16_t *)heap_caps_malloc(W * H * 2, MALLOC_CAP_DMA);
   u8.begin(canvas);
   u8.setForegroundColor(0xFFFF);
   handleScreen();
 }
 
 void screenOrientation() {
-  esp_lcd_panel_mirror(panel, settings.flip, !settings.flip);
+  tft.setRotation(settings.flip ? 3 : 1);  // à l'horizontale
   shown = "";
 }
 #endif

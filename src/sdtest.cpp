@@ -1,5 +1,5 @@
 #include "sdtest.h"
-#include "card.h"
+#include <SD_MMC.h>
 #include <esp_timer.h>
 #include <mutex>
 
@@ -19,8 +19,8 @@ static String mb(uint32_t pos) { return String(pos / 1048576.0, 1) + " Mo"; }
 static String speed(int64_t us) { return String(SIZE * 1e6 / 1048576 / us, 2) + " Mo/s"; }
 
 static String test() {
-  CARD.mkdir("/_Momoky_");
-  File f = CARD.open(PATH, FILE_WRITE);
+  SD_MMC.mkdir("/_Momoky_");
+  File f = SD_MMC.open(PATH, FILE_WRITE);
   if (!f) return "fichier de test impossible à créer";
   uint32_t pos = 0;
   int64_t t = esp_timer_get_time();
@@ -32,7 +32,7 @@ static String test() {
   f.close();
   int64_t tw = esp_timer_get_time() - t;
   if (pos < SIZE) return "erreur d'écriture à " + mb(pos);
-  f = CARD.open(PATH, FILE_READ);
+  f = SD_MMC.open(PATH, FILE_READ);
   if (!f) return "fichier de test impossible à relire";
   t = esp_timer_get_time();
   for (pos = 0; pos < SIZE; pos += sizeof rd) {
@@ -49,7 +49,7 @@ static String test() {
 
 static void run(void *) {
   String r = test();
-  CARD.remove(PATH);
+  SD_MMC.remove(PATH);
   {
     std::lock_guard<std::mutex> l(mtx);
     status = "Test de la carte SD : " + r;

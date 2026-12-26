@@ -36,7 +36,6 @@ static void sync(const char *name, const String &line) {  // étape suivante de 
 
 int main() {
   u8.begin(canvas);
-  tx = (uint16_t *)malloc(W * H * 2);
   shot("01_logo", View::Browse, 0);
   shot("02_info", View::Browse, 1);
   WiFi.mode = WIFI_AP;

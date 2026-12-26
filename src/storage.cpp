@@ -1,5 +1,5 @@
 #include "storage.h"
-#include "card.h"
+#include <SD_MMC.h>
 #include <USB.h>
 #include <USBMSC.h>
 #include "tusb.h"
@@ -12,31 +12,31 @@ static FtpServer ftp;
 static bool ok;
 
 static bool mountCard() {
-  CARD.setPins(SD_PINS);  // CLK, CMD, DAT0, DAT1, DAT2, DAT3 (option de compilation)
-  return CARD.begin("/sd", false);
+  SD_MMC.setPins(SD_PINS);  // CLK, CMD, DAT0, DAT1, DAT2, DAT3 (option de compilation)
+  return SD_MMC.begin("/sd", false);
 }
 
 // numéro de disque de la carte, non exposé par la bibliothèque
-struct CardDrive : decltype(CARD) {
+struct CardDrive : decltype(SD_MMC) {
   uint8_t pdrv() { return _pdrv; }
   sdmmc_card_t *card() { return _card; }
 };
-const sdmmc_card_t *cardInfo() { return ok ? static_cast<CardDrive &>(CARD).card() : nullptr; }
+const sdmmc_card_t *cardInfo() { return ok ? static_cast<CardDrive &>(SD_MMC).card() : nullptr; }
 
 // paquet USB (plusieurs secteurs) transmis en une seule demande à la carte
 static int32_t onRead(uint32_t lba, uint32_t offset, void *buffer, uint32_t bufsize) {
-  return disk_read(static_cast<CardDrive &>(CARD).pdrv(), (uint8_t *)buffer, lba, bufsize / 512) == RES_OK ? bufsize : -1;
+  return disk_read(static_cast<CardDrive &>(SD_MMC).pdrv(), (uint8_t *)buffer, lba, bufsize / 512) == RES_OK ? bufsize : -1;
 }
 
 static int32_t onWrite(uint32_t lba, uint32_t offset, uint8_t *buffer, uint32_t bufsize) {
-  return disk_write(static_cast<CardDrive &>(CARD).pdrv(), buffer, lba, bufsize / 512) == RES_OK ? bufsize : -1;
+  return disk_write(static_cast<CardDrive &>(SD_MMC).pdrv(), buffer, lba, bufsize / 512) == RES_OK ? bufsize : -1;
 }
 
 // monte la carte et annonce sa présence et sa taille à la clé USB
 static void present() {
   ok = mountCard();
   msc.mediaPresent(ok);
-  msc.begin(ok ? CARD.numSectors() : 0, 512);
+  msc.begin(ok ? SD_MMC.numSectors() : 0, 512);
 }
 
 void startStorage() {
@@ -57,14 +57,14 @@ void setMode(Mode m) {
   current = m;
   if (was == Mode::WiFi) ftp.end();
   if (m == Mode::USB) {
-    CARD.end();
+    SD_MMC.end();
     present();
     tud_connect();
     return;
   }
   if (was == Mode::USB) {
     tud_disconnect();
-    CARD.end();  // relit la carte modifiée par l'appareil USB
+    SD_MMC.end();  // relit la carte modifiée par l'appareil USB
     ok = mountCard();
   }
   if (m == Mode::WiFi) ftp.begin();

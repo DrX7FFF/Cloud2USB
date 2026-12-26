@@ -84,6 +84,7 @@ Les fichiers de broderie sont déposés en FTP ou téléchargés depuis emblibra
   - Synchro : une ligne d'étape à la fois en langage courant (« connexion au site », « commande 2/3 », « terminé : 6 motifs »).
 
 ### Validé sur la carte (2026-12-26)
+- Pilote de l'écran T-Dongle : bibliothèque `adafruit/Adafruit ST7735 and ST7789 Library@1.12.0` (`INITR_MINI160x80_PLUGIN`), à la place de la copie du pilote LilyGO.
 - Écran T-Dongle (programmé du 2026-12-24 au 2026-12-26) ; images générées sur PC avec le code de l'écran tel quel : `testecran/run.sh` → `testecran/images/` (messages de la synchro simulés, nom et IP inventés) :
   - Écrans parcourus : titres « Achats... », « Partage... », « Partagé » (mode actif, sans texte dessous) ; « Appui long » retiré ; appui long de 3 s ; icônes réduites (diamètre 36 au lieu de 44) ; titres en helvB18 (police de secours helvB14 retirée, tous les titres tiennent : Partage... 112 px pour 113) ; texte dessous en helvR10.
   - Écran Info : sans titre ni icône, dégradé du logo sans les bulles (bulles sur l'écran d'accueil seulement) ; <nom>.local et adresse IP centrés, en Lucida luRS12 fixe (choisie après essai de 6 polices sur la carte) ; le nom par défaut Momoky-XXXXXX.local : largeur à remesurer (160 px d’écran).
