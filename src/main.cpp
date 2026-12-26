@@ -38,10 +38,10 @@ void loop() {
   handleWeb();
   handleScreen();
   ArduinoOTA.handle();
-  static bool syncing;  // mode Synchro : synchro lancée, retour en mode USB à la fin
-  if (mode() == Mode::Sync && !syncing) syncing = true, embStart();
-  else if (syncing && embState() == EmbState::Idle) syncing = false, setMode(Mode::USB);
-  static uint32_t idle;  // début de l'inactivité en mode WiFi
-  if (handleFtp() || mode() != Mode::WiFi || sdTestRunning()) idle = millis();
+  static bool syncing;  // synchro en cours, retour en mode USB à la fin
+  if (embState() != EmbState::Idle) syncing = true;
+  else if (syncing) syncing = false, setMode(Mode::USB);
+  static uint32_t idle;  // début de l'inactivité en mode Synchro ou WiFi
+  if (handleFtp() || mode() == Mode::USB || syncing || sdTestRunning()) idle = millis();
   else if (settings.usbReturn && millis() - idle >= settings.usbReturn * 60000UL) setMode(Mode::USB);  // coupe aussi le FTP (221 Goodbye au client)
 }

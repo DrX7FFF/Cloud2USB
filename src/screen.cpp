@@ -195,7 +195,11 @@ static void backlight(bool b) {
 static void longPress() {  // bouton maintenu 3 s ; l'écran suit ensuite le mode (handleScreen)
   if (sdTestRunning()) return;
   if (view == View::Folder) setMode(Mode::USB);
-  else if (mode() == Mode::USB) setMode(page == 2 ? Mode::Sync : Mode::WiFi);
+  else if (page == 3) setMode(Mode::WiFi);
+  else {
+    if (mode() != Mode::Sync) setMode(Mode::Sync);
+    embStart();
+  }
 }
 
 void handleScreen() {
@@ -205,7 +209,8 @@ void handleScreen() {
   tick = now;
   bool down = !digitalRead(BTN_PIN), filling = view == View::Folder || (view == View::Browse && (page == 2 || page == 3));
   static Mode last = mode();
-  if (mode() != last) last = mode(), lastAction = now, backlight(true);
+  bool changed = mode() != last;
+  if (changed) last = mode(), lastAction = now, backlight(true);
   if (down && !pressed) {
     pressed = true, pressStart = now;
     if (!on) used = true, backlight(true);  // écran éteint : l'appui ne fait que rallumer
@@ -220,10 +225,12 @@ void handleScreen() {
   }
   if (filling && held >= 3000) used = true, held = 0, longPress();
   // écran du mode, quel que soit le déclencheur (bouton, page web, retour automatique)
-  if (mode() == Mode::Sync) view = View::Sync;
+  if (embState() != EmbState::Idle) view = View::Sync;
   else if (view == View::Sync) view = View::Summary;
   if (mode() == Mode::WiFi) view = View::Folder;
   else if (view == View::Folder) view = View::Browse, page = 0;
+  if (changed && mode() == Mode::Sync && view != View::Sync) view = View::Browse, page = 2;  // synchro pas encore lancée
+  if (changed && mode() == Mode::USB && view == View::Browse) page = 0;
   if (view == View::Browse && page && !pressed && now - lastAction >= 20000) page = 0;
   if (on && mode() == Mode::USB && !pressed && now - lastAction >= settings.screenOff * 1000u) backlight(false);
   int lit = filling && pressed && !used ? W * held / 3000 : W;

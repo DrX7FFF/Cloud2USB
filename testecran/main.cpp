@@ -9,6 +9,8 @@ static String report;  // journal d'avancement de la synchro (ce que renvoie emb
 Mode mode() { return current; }
 void setMode(Mode m) { current = m; }
 String embStatus() { return report; }
+EmbState embState() { return EmbState::Idle; }
+void embStart() {}
 bool sdTestRunning() { return false; }
 uint32_t millis() { return 0; }
 void pinMode(int, int) {}

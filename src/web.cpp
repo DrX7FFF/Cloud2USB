@@ -14,30 +14,30 @@
 #include <mutex>
 #include <vector>
 
-// Page unique (onglets côté navigateur, une adresse par onglet) ; état reçu et actions envoyées par le WebSocket /ws.
+// Page unique (accueil et réglages, basculés par l'engrenage) ; état reçu et actions envoyées par le WebSocket /ws.
 static const char PAGE[] = R"rawliteral(<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'><title>Momoky</title>
-<style>nav{display:flex;gap:4px}nav a{flex:1;text-align:center;padding:8px;background:#ddd;color:#000;text-decoration:none;border-radius:6px}
-nav a.on{background:#1565c0;color:#fff}
+<style>h1{display:flex;justify-content:space-between;align-items:center}#gear{background:none;border:0;color:inherit}#gear.on{color:#1565c0}
 svg{width:36px;height:36px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
 .b{display:flex;gap:24px}.m svg{margin-bottom:8px}.m{flex:1;max-width:220px;background:none;border:1px solid #bbb;border-radius:12px;padding:14px 4px;font-size:1.1em}
 .l{white-space:pre-line}</style>
 <svg style=display:none><symbol id=u viewBox='0 0 24 24'><path d='M12 2v16M12 14l-5-3V8M12 11l5-3V6'/><circle cx=12 cy=20 r=2 /><circle cx=7 cy=7 r=1.5 /><rect x=15.5 y=3 width=3 height=3 /></symbol>
 <symbol id=d viewBox='0 0 24 24'><path d='M3 6h6l2 2h10v11H3z'/></symbol>
-<symbol id=y viewBox='0 0 24 24'><path d='M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3M18 3v4h-4M6 21v-4h4'/></symbol></svg>
-<h1>Momoky</h1>
+<symbol id=y viewBox='0 0 24 24'><path d='M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3M18 3v4h-4M6 21v-4h4'/></symbol>
+<symbol id=g viewBox='0 0 24 24'><circle cx=12 cy=12 r=3 /><circle cx=12 cy=12 r=7 /><path d='M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.2 2.2M16.9 16.9l2.2 2.2M4.9 19.1l2.2-2.2M16.9 7.1l2.2-2.2'/></symbol></svg>
+<h1>Momoky<button id=gear aria-label=Réglage onclick=tab()><svg><use href=#g></svg></button></h1>
 <p id=off style=color:#c00>Connexion à l'appareil…</p>
 <h2 id=sderr style=color:red hidden>Erreur carte Micro SD</h2>
-<nav><a href=/>Accueil</a><a href=/reglage>Réglage</a></nav>
 
 <section id=t0>
 <p class=b id=modes></p>
+<p id=sync hidden><button onclick="send({a:'sync'})">Synchroniser</button></p>
 <p id=ftp>FTP :<br><span id=ftpurl></span><br>authentification anonyme</p>
 <div id=codebox><p>Code reçu<br><input id=code inputmode=numeric autocomplete=one-time-code></p>
 <p><button onclick="send({a:'code',code:v('code')});$('code').value=''">Valider</button></p></div>
 <pre id=emb></pre>
 </section>
 
-<section id=t1>
+<section id=t1 hidden>
 <h2>Programme</h2><p>Version <span id=ver></span></p>
 <p><button id=fwchk onclick="send({a:'fw'})">Rechercher une mise à jour</button> <button id=fwinst onclick="send({a:'fw',install:1})"></button> (mode <span data-n=2></span>)</p>
 <p id=fwst></p>
@@ -46,7 +46,7 @@ svg{width:36px;height:36px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 <div id=lcd><h2>Écran</h2><p><label><input type=checkbox id=flip onchange="send({a:'flip',on:this.checked})"> Écran retourné</label></p>
 <p>Extinction en mode <span data-n=0></span> après (secondes sans appui)<br><input id=screenoff type=number min=1 max=9999> <button onclick="send({a:'screenoff',s:+v('screenoff')})">Enregistrer</button></p></div>
 <h2>Heure</h2><p id=time></p>
-<h2>Mode</h2><p>Retour en mode <span data-n=0></span> après (minutes sans activité en mode <span data-n=2></span>, 0 = jamais)<br>
+<h2>Mode</h2><p>Retour en mode <span data-n=0></span> après (minutes sans activité en mode <span data-n=1></span> ou <span data-n=2></span>, 0 = jamais)<br>
 <input id=usbreturn type=number min=0 max=999> <button onclick="send({a:'usbreturn',min:+v('usbreturn')})">Enregistrer</button></p>
 <p id=embbusy>Synchro en cours.</p>
 <div id=embset>
@@ -83,14 +83,10 @@ svg{width:36px;height:36px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 
 
 <script>
-const $=id=>document.getElementById(id),v=id=>$(id).value,P=['/','/reglage'],prev={};
+const $=id=>document.getElementById(id),v=id=>$(id).value,prev={};
 let ws,s={};
 function send(o){if(ws&&ws.readyState==1)ws.send(JSON.stringify(o))}
-function tab(){const p=P.includes(location.pathname)?location.pathname:'/';
- document.querySelectorAll('nav a').forEach(a=>a.className=a.getAttribute('href')==p?'on':'');
- P.forEach((t,i)=>$('t'+i).hidden=t!=p)}
-document.querySelector('nav').onclick=e=>{if(e.target.tagName=='A'){e.preventDefault();history.pushState(0,'',e.target.getAttribute('href'));tab()}};
-onpopstate=tab;tab();
+function tab(){$('t0').hidden=!$('t0').hidden;$('t1').hidden=!$('t1').hidden;$('gear').className=$('t0').hidden?'on':''}
 function ipf(){document.querySelectorAll('.ip').forEach(e=>e.disabled=!$('fixed').checked)}
 // champ réécrit seulement quand la valeur de l'appareil change (saisie en cours gardée)
 function val(id,x){if(prev[id]!==x){prev[id]=x;const e=$(id);e.type=='checkbox'||e.type=='radio'?e.checked=x:e.value=x}}
@@ -103,8 +99,9 @@ function show(d){s=d;
  [...$('modes').children].forEach((b,i)=>{const c=d.modes[i][1];b.disabled=d.lock;b.style.cssText=i==d.mode?'border:3px solid '+c+';padding:12px 2px;color:'+c:''});
  document.querySelectorAll('[data-n]').forEach(e=>e.textContent=d.modes[e.dataset.n][0]);
  $('ftp').hidden=d.mode!=2;txt('ftpurl','ftp://'+d.host+'.local');
+ $('sync').hidden=d.mode!=1||d.emb!='idle';
  $('codebox').hidden=d.emb!='code';
- txt('emb',d.embst);$('emb').hidden=!d.embst;
+ txt('emb',d.embst);$('emb').hidden=d.mode!=1||!d.embst;
  txt('ver',d.v);$('fwchk').disabled=d.mode!=2||d.fwrun;$('fwinst').hidden=!d.fwfound||d.fwrun;txt('fwinst','Installer '+d.fwfound);txt('fwst',d.fwst);
  txt('sdinfo',d.sdinfo);$('sdt').disabled=d.mode!=2||d.sdrun;txt('sdst',d.sdst);
  $('lcd').hidden=!d.lcd;val('flip',!!d.flip);val('screenoff',d.screenoff);txt('time',d.time);val('usbreturn',d.usbreturn);
@@ -155,7 +152,7 @@ static String state() {
     a.add(modeName(x));
     a.add(hex(modeColor(x)));
   }
-  d["lock"] = m == Mode::Sync || sdTestRunning() || fwUpdateRunning();  // changement de mode bloqué
+  d["lock"] = embState() != EmbState::Idle || sdTestRunning() || fwUpdateRunning();  // changement de mode bloqué
   EmbState e = embState();
   d["emb"] = e == EmbState::Idle ? "idle" : e == EmbState::Running ? "run" : "code";
   d["embst"] = embStatus();
@@ -210,8 +207,9 @@ static void act(JsonDocument &d) {
   bool idle = embState() == EmbState::Idle;
   if (a == "mode") {
     Mode m = Mode(constrain(d["m"] | 0, 0, 2));
-    if (mode() != Mode::Sync && !sdTestRunning() && !fwUpdateRunning() && m != mode()) setMode(m);  // jamais pendant une synchro, un test ou une mise à jour
-  } else if (a == "code") embCode(d["code"] | "");
+    if (idle && !sdTestRunning() && !fwUpdateRunning() && m != mode()) setMode(m);  // jamais pendant une synchro, un test ou une mise à jour
+  } else if (a == "sync" && mode() == Mode::Sync) embStart();
+  else if (a == "code") embCode(d["code"] | "");
   else if (a == "emb" && idle) {  // sinon « Depuis » avancé par la synchro en cours
     settings.email = d["email"] | "";
     settings.site = d["site"] | "";
@@ -313,7 +311,7 @@ void startWeb() {
     u.is_websocket = ws;
     httpd_register_uri_handler(server, &u);
   };
-  for (const char *p : {"/", "/reglage"}) on(p, pageGet);
+  on("/", pageGet);
   on("/ws", wsHandler, true);
 }
 

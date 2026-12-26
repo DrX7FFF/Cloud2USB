@@ -73,8 +73,10 @@ static void saveJar() {
 }
 
 void embClearSession() {
-  jar.clear();
-  saveJar();
+  Preferences p;
+  p.begin("emb", false);
+  p.remove("jar");
+  p.end();
 }
 
 static void storeCookie(const String &host, const String &h) {
@@ -549,6 +551,7 @@ static String syncOrders() {
 }
 
 static void run(void *) {
+  delay(200);  // laisse loop() voir la synchro en cours, même si elle s'arrête aussitôt (réglage manquant)
   if (journalOn) {
     SD_MMC.mkdir("/_Momoky_");
     journal = SD_MMC.open("/_Momoky_/journal.txt", FILE_WRITE);
