@@ -4,7 +4,7 @@
 #include <NetworkClientSecure.h>
 #include <mutex>
 
-static const char *REPO = "https://github.com/DrX7FFF/Cloud2USB/releases/";
+static const char *REPO = "https://github.com/DrX7FFF/Momoky/releases/";
 static std::mutex mtx;
 static bool running;
 static String status;

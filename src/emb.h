@@ -9,6 +9,6 @@ void embStart();                  // lance le téléchargement des commandes pos
 void embCode(const String &code); // code reçu par e-mail, quand embState() == WaitCode
 EmbState embState();
 String embStatus();               // journal d'avancement : étapes terminées puis étape en cours ou résultat
-void embSetJournal(bool on);      // journal détaillé des échanges sur la SD (/_Cloud2USB_/journal.txt), non mémorisé
+void embSetJournal(bool on);      // journal détaillé des échanges sur la SD (/_Momoky_/journal.txt), non mémorisé
 bool embJournal();
 void embClearSession();          // efface les cookies de session mémorisés (nouvelle connexion à la synchro suivante)

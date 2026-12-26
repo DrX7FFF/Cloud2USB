@@ -81,17 +81,17 @@ void setup() {
   if (!monter()) { Serial.println("SD absente"); return; }
 #if STEP >= 1
   Preferences p;
-  p.begin("cloud2usb", true);
+  p.begin("momoky", true);
   WiFi.mode(WIFI_STA);
   WiFi.begin(p.getString("ssid").c_str(), p.getString("pass").c_str());
   p.end();
   Serial.println(WiFi.waitForConnectResult(15000) == WL_CONNECTED ? WiFi.localIP().toString() : "WiFi KO");
 #endif
 #if STEP >= 4
-  MDNS.begin("cloud2usb");
+  MDNS.begin("momoky");
   server.on("/", [] { server.send(200, "text/plain", "sdtest"); });
   server.begin();
-  ArduinoOTA.setHostname("cloud2usb");
+  ArduinoOTA.setHostname("momoky");
   ArduinoOTA.setMdnsEnabled(false);
   ArduinoOTA.begin();
   ftp.begin();

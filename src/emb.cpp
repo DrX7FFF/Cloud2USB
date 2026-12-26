@@ -17,7 +17,7 @@ const char *EMB_SITE = "https://account.emblibrary.com";
 static String ACC;  // adresse du site : réglage, ou EMB_SITE
 static const char *UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36";
 static const std::vector<std::pair<String, String>> HTML = {{"Accept", "text/html,application/xhtml+xml,*/*;q=0.8"}};
-static const char *TMP_ZIP = "/_Cloud2USB_/tmp.zip";
+static const char *TMP_ZIP = "/_Momoky_/tmp.zip";
 static String ASSETS, EXT_TOKEN;  // lus dans la page des commandes (extension de téléchargement), à chaque exécution
 static const char *ORDERS = "query($q:String,$after:String){customer{id orders(first:50,after:$after,sortKey:PROCESSED_AT,query:$q){"
   "pageInfo{hasNextPage endCursor} nodes{id processedAt lineItems(first:100){nodes{name sku quantity variantId image{url}}}}}}}";
@@ -126,7 +126,7 @@ static String join(const String &base, const String &loc) {
   return base.substring(0, base.lastIndexOf('/') + 1) + loc;
 }
 
-// Journal détaillé des échanges (activé depuis l'appelant, non mémorisé) : /_Cloud2USB_/journal.txt, refait à chaque exécution
+// Journal détaillé des échanges (activé depuis l'appelant, non mémorisé) : /_Momoky_/journal.txt, refait à chaque exécution
 static volatile bool journalOn = false;
 static File journal;
 
@@ -436,7 +436,7 @@ static int downloadJef(const String &client, const String &order, const String &
   String url = j["downloadUrl"] | "";
   if (url.isEmpty()) return -1;
   // ZIP reçu dans un fichier temporaire : pas de limite de taille liée à la mémoire
-  CARD.mkdir("/_Cloud2USB_");
+  CARD.mkdir("/_Momoky_");
   File f = CARD.open(TMP_ZIP, FILE_WRITE);
   if (!f) {
     why = "ouverture du ZIP temporaire";
@@ -565,8 +565,8 @@ static void run(void *) {
   setenv("TZ", "CET-1CEST,M3.5.0,M10.5.0/3", 1);
   tzset();
   if (journalOn) {
-    CARD.mkdir("/_Cloud2USB_");
-    journal = CARD.open("/_Cloud2USB_/journal.txt", FILE_WRITE);
+    CARD.mkdir("/_Momoky_");
+    journal = CARD.open("/_Momoky_/journal.txt", FILE_WRITE);
     jlog("Début (" + memInfo() + ")\n");
   }
   {  // verrou et texte libérés avant la fin de la tâche

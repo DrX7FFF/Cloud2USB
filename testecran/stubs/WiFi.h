@@ -4,7 +4,7 @@
 enum { WIFI_STA = 1, WIFI_AP = 2 };
 struct WiFiClass {
   int mode = WIFI_STA;
-  const char *hostname = "Cloud2USB-A1B2C3";
+  const char *hostname = "Momoky-A1B2C3";
   IPAddress ip = IPAddress(192 | 168 << 8 | 1 << 16 | 42u << 24);
   int getMode() { return mode; }
   const char *getHostname() { return hostname; }

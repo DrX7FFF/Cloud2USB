@@ -20,14 +20,14 @@ void setup() {
   startStorage();
   loadSettings();
   startScreen();
-  // Connexion à la box (réseau mémorisé par le pilote Wi-Fi), sinon point d'accès "Cloud2USB"
+  // Connexion à la box (réseau mémorisé par le pilote Wi-Fi), sinon point d'accès "Momoky"
   WiFi.setHostname(deviceName().c_str());
   WiFi.mode(WIFI_STA);
   WiFi.setSleep(false);  // pas d'économie d'énergie : débit Wi-Fi (appareil sur secteur)
   if (settings.fixedIp) WiFi.config(settings.ip, settings.gw, settings.mask, settings.gw);
   if (WiFi.begin() == WL_CONNECT_FAILED || WiFi.waitForConnectResult(15000) != WL_CONNECTED) {
     WiFi.mode(WIFI_AP);
-    WiFi.softAP("Cloud2USB");
+    WiFi.softAP("Momoky");
   }
   configTzTime("CET-1CEST,M3.5.0,M10.5.0/3", "pool.ntp.org");  // heure NTP, heure de Paris
   MDNS.begin(WiFi.getHostname());

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Relevé des commandes USB de Cloud2USB (option de compilation USB_TRACE).
+"""Relevé des commandes USB de Momoky (option de compilation USB_TRACE).
 Usage : tools/usbtrace.py <nom>.local [/dev/sdX] > releve.txt
 Affichage en direct, Ctrl+C pour finir. Avec le périphérique de la clé (lecture seule, sudo), chaque secteur
 est traduit à la fin en zone ou fichier (lecture faite après la déconnexion, donc absente du relevé)."""

@@ -6,7 +6,7 @@ Settings settings;
 
 void loadSettings() {
   Preferences prefs;
-  prefs.begin("cloud2usb", true);
+  prefs.begin("momoky", true);
   settings = {prefs.getBool("fixedip"), prefs.getUInt("ip"), prefs.getUInt("mask"), prefs.getUInt("gw"),
              prefs.getString("email"), prefs.getString("since"), prefs.getString("site"), prefs.getString("dir", "/EMB/Embf/_Nouveau_"), prefs.getString("name"),
              prefs.getString("imap"), prefs.getString("mailuser"), prefs.getString("mailpass"), prefs.getUShort("usbreturn", 5), prefs.getUShort("screenoff", 30), prefs.getBool("flip")};
@@ -15,7 +15,7 @@ void loadSettings() {
 
 void saveSettings() {
   Preferences prefs;
-  prefs.begin("cloud2usb", false);
+  prefs.begin("momoky", false);
   prefs.putString("email", settings.email);
   prefs.putString("since", settings.since);
   prefs.putString("site", settings.site);
@@ -36,7 +36,7 @@ void saveSettings() {
 
 void clearSettings() {
   Preferences prefs;
-  prefs.begin("cloud2usb", false);
+  prefs.begin("momoky", false);
   prefs.clear();
   prefs.end();
 }
@@ -48,6 +48,6 @@ String deviceName() {
   uint8_t m[6];
   esp_base_mac_addr_get(m);
   char n[17];
-  snprintf(n, sizeof n, "Cloud2USB-%02X%02X%02X", m[3], m[4], m[5]);
+  snprintf(n, sizeof n, "Momoky-%02X%02X%02X", m[3], m[4], m[5]);
   return n;
 }

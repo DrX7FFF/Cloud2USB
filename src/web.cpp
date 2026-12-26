@@ -15,7 +15,7 @@
 #include <vector>
 
 // Page unique (onglets côté navigateur, une adresse par onglet) ; état reçu et actions envoyées par le WebSocket /ws.
-static const char PAGE[] = R"rawliteral(<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'><title>Cloud2USB</title>
+static const char PAGE[] = R"rawliteral(<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'><title>Momoky</title>
 <style>nav{display:flex;gap:4px}nav a{flex:1;text-align:center;padding:8px;background:#ddd;color:#000;text-decoration:none;border-radius:6px}
 nav a.on{background:#1565c0;color:#fff}
 svg{width:36px;height:36px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
@@ -24,7 +24,7 @@ svg{width:36px;height:36px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 <svg style=display:none><symbol id=u viewBox='0 0 24 24'><path d='M12 2v16M12 14l-5-3V8M12 11l5-3V6'/><circle cx=12 cy=20 r=2 /><circle cx=7 cy=7 r=1.5 /><rect x=15.5 y=3 width=3 height=3 /></symbol>
 <symbol id=d viewBox='0 0 24 24'><path d='M3 6h6l2 2h10v11H3z'/></symbol>
 <symbol id=y viewBox='0 0 24 24'><path d='M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3M18 3v4h-4M6 21v-4h4'/></symbol></svg>
-<h1>Cloud2USB</h1>
+<h1>Momoky</h1>
 <p id=off style=color:#c00>Connexion à l'appareil…</p>
 <h2 id=sderr style=color:red hidden>Erreur carte Micro SD</h2>
 <nav><a href=/>Accueil</a><a href=/reglage>Réglage</a></nav>
@@ -63,12 +63,12 @@ svg{width:36px;height:36px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 <p>Mot de passe de la boîte (vide = inchangé)<br><input id=mailpass type=password></p>
 <p><button onclick="send({a:'mail',imap:v('imap'),mailuser:v('mailuser'),mailpass:v('mailpass')});$('mailpass').value=''">Enregistrer</button></p>
 <p>Connexion à la boîte : <button id=mchk onclick="send({a:'mailcheck'})">Vérifier</button></p><p id=mailst></p>
-<h2>Expert</h2><p>Journal détaillé (/_Cloud2USB_/journal.txt) : <span id=jst></span> <button id=jbtn onclick="send({a:'journal',on:!s.journal})"></button></p>
+<h2>Expert</h2><p>Journal détaillé (/_Momoky_/journal.txt) : <span id=jst></span> <button id=jbtn onclick="send({a:'journal',on:!s.journal})"></button></p>
 </div>
 <h2>WiFi</h2>
 <p>Adresse MAC : <span id=mac></span></p>
 <p>Signal reçu : <span id=rssi></span> dBm</p>
-<p>Nom de l'appareil (vide = Cloud2USB-XXXXXX)<br><input id=name></p>
+<p>Nom de l'appareil (vide = Momoky-XXXXXX)<br><input id=name></p>
 <p>Nom du réseau<br><input id=ssid></p>
 <p>Mot de passe (vide = inchangé)<br><input id=pass type=password></p>
 <p><label><input type=radio name=ipmode id=dhcp onchange=ipf()> DHCP (IP automatique)</label><br>
