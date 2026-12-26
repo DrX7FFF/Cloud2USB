@@ -1,6 +1,5 @@
 #include "storage.h"
 #include "card.h"
-#include <SPI.h>
 #include <USB.h>
 #include <USBMSC.h>
 #include "tusb.h"
@@ -13,24 +12,16 @@ static FtpServer ftp;
 static bool ok;
 
 static bool mountCard() {
-#ifdef SD_NATIVE
   CARD.setPins(SD_PINS);  // CLK, CMD, DAT0, DAT1, DAT2, DAT3 (option de compilation)
   return CARD.begin("/sd", false);
-#else
-  return SD.begin(10, SPI);
-#endif
 }
 
 // numéro de disque de la carte, non exposé par la bibliothèque
 struct CardDrive : decltype(CARD) {
   uint8_t pdrv() { return _pdrv; }
-#ifdef SD_NATIVE
   sdmmc_card_t *card() { return _card; }
-#endif
 };
-#ifdef SD_NATIVE
 const sdmmc_card_t *cardInfo() { return ok ? static_cast<CardDrive &>(CARD).card() : nullptr; }
-#endif
 
 // paquet USB (plusieurs secteurs) transmis en une seule demande à la carte
 static int32_t onRead(uint32_t lba, uint32_t offset, void *buffer, uint32_t bufsize) {
@@ -49,10 +40,7 @@ static void present() {
 }
 
 bool startStorage() {
-#ifndef SD_NATIVE
-  SPI.begin(12, 13, 11, 10);
-#endif
-  msc.vendorID("Cloud2US");
+  msc.vendorID("Momoky");
   msc.productID("SD");
   msc.productRevision("1.0");
   msc.onRead(onRead);

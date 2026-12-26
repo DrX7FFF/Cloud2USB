@@ -1,5 +1,4 @@
 #include <Arduino.h>
-#include <esp_heap_caps.h>
 #include "settings.h"
 #include <ESPmDNS.h>
 #include "web.h"
@@ -13,9 +12,6 @@
 #include "screen.h"
 
 void setup() {
-#ifdef TLS_EXTMEM
-  heap_caps_malloc_extmem_enable(256);  // réservations dès 256 o en PSRAM : mémoire interne gardée pour la connexion chiffrée (TLS)
-#endif
   startLed();
   startStorage();
   loadSettings();

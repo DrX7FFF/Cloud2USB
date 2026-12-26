@@ -349,20 +349,7 @@ static String why;  // étape du dernier échec d'un motif ou d'une image, pour 
 
 static String codeText(int c) { return c < 0 ? HTTPClient::errorToString(c) : "réponse " + String(c); }
 
-// Lecture à une position quelconque. Le pilote SPI de la SD exige des adresses multiples de 4 : on lit depuis un début
-// de secteur, par secteurs, dans un tampon aligné, et on ne recopie que la partie utile.
-static bool readAt(File &f, size_t pos, uint8_t *buf, size_t len) {
-  static uint8_t blk[512] __attribute__((aligned(4)));
-  size_t start = pos & ~(size_t)511;
-  if (!f.seek(start)) return false;
-  for (size_t p = start; p < pos + len; p += 512) {
-    size_t n = f.read(blk, 512);
-    size_t a = std::max(p, pos), b = std::min(p + n, pos + len);
-    if (b > a) memcpy(buf + (a - pos), blk + (a - p), b - a);
-    if (n < 512 && p + n < pos + len) return false;
-  }
-  return true;
-}
+static bool readAt(File &f, size_t pos, uint8_t *buf, size_t len) { return f.seek(pos) && f.read(buf, len) == len; }
 
 static int extractJef(File &z, const String &dir) {
   why = "lecture du ZIP";

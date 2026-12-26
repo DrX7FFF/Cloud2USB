@@ -133,7 +133,6 @@ static String hex(uint32_t c) {
 }
 
 static String sdInfo() {
-#ifdef SD_NATIVE
   const sdmmc_card_t *c = cardInfo();
   if (!c) return "Pas de carte";
   return "Nom : " + String(c->cid.name) + ", fabricant n° " + String(c->cid.mfg_id) +
@@ -142,9 +141,6 @@ static String sdInfo() {
     "\nBus : " + String(c->host.get_bus_width(c->host.slot)) + " ligne(s) à " + String(c->real_freq_khz / 1000) +
     " MHz (maximum de la carte : " + String(c->max_freq_khz / 1000) + " MHz)"
     "\nUnité d'allocation : " + String(c->ssr.alloc_unit_kb) + " ko";
-#else
-  return "";
-#endif
 }
 
 static String state() {

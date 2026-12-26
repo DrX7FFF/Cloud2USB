@@ -17,7 +17,7 @@ Les fichiers de broderie sont déposés en FTP ou téléchargés depuis emblibra
 - Accès réseau aux fichiers : FTP (plutôt que WebDAV), pour organiser dossiers et fichiers et renommer depuis Android (« Gestionnaire de fichiers + »), Nautilus ou l'explorateur Windows.
 - POC : au plus simple et au plus fiable. Framework Arduino. FTP = `xreef/SimpleFTPServer` (anonyme, port 21), actif uniquement en mode WiFi. Page web : `esp_http_server` (composant d'ESP-IDF fourni compilé avec le cœur Arduino, WebSocket activé), port 80, une seule page (onglets côté navigateur, adresses / et /reglage) ; état complet envoyé en JSON par le WebSocket `/ws` à chaque changement (relu toutes les 0,3 s), actions envoyées par la page en JSON et traitées dans la boucle principale ; champ réécrit seulement quand la valeur de l'appareil change (saisie en cours gardée) ; reconnexion automatique. (WebDAV abandonné : ESPWebDAV ne compile pas sur S2 / Arduino 3, `zonque/webdav-server` sans verrouillage et non maintenue.)
 - Clé USB : classe Arduino `USBMSC`, lecture/écriture (`isWritable(true)`) ; mode WiFi = `tud_disconnect()`, retour USB = `tud_connect()`. Mode USB au démarrage. Au démarrage, on attend que l'appareil branché ait reconnu la clé (événement USB « démarré », 5 s max pour le cas d'un simple chargeur) avant de lancer Wi-Fi, web, FTP et OTA : la reconnaissance se fait sans concurrence. (La tâche USB a déjà la priorité la plus haute ; l'événement d'éjection est ignoré car la brodeuse ne l'envoie peut-être pas.)
-- Partitions : T8 `min_spiffs.csv` (2 × 1,9 Mo pour le programme ; SPIFFS 128 Ko non utilisé) ; XIAO `default_8MB.csv` (par défaut de la carte) ; T-Dongle `default_16MB.csv`.
+- Partitions : XIAO `default_8MB.csv` (par défaut de la carte) ; T-Dongle `default_16MB.csv`.
 - OTA : ArduinoOTA depuis PlatformIO (`pio run -e ota -t upload`, cible <nom>.local, à reporter dans platformio.ini).
 - Mise à jour du firmware depuis la page web (bouton « Mise à jour du firmware » dans Réglage, mode WiFi) : programme compilé par GitHub Actions et publié en Release pour chaque carte à chaque version marquée (dépôt public DrX7FFF/Momoky), téléchargé par l'ESP32 depuis la dernière Release puis écrit dans la seconde partition et redémarrage ; versions comparées avant.
 - Heure : NTP (`pool.ntp.org`, heure de Paris), affichée dans Réglage (sans heure, les fichiers écrits en FTP sont datés du 1er janvier).
@@ -38,7 +38,7 @@ Les fichiers de broderie sont déposés en FTP ou téléchargés depuis emblibra
 - ESP32-S3R8 : 512 Ko SRAM, PSRAM 8 Mo, flash 8 Mo, double cœur. Antenne externe U.FL.
 - USB-C relié directement à l'USB natif (GPIO19/20). Réglé en clé USB (TinyUSB), pas en port série : flash par câble en maintenant BOOT au branchement, sinon OTA.
 - Carte SD en natif 4 lignes (SD_MMC), module LC Studio (SD pleine taille) : CLK = D9 (GPIO8, broche SCK du module), CMD = D8 (GPIO7, MOSI), DAT0 = D10 (GPIO9, MISO), DAT1 = D1 (GPIO2, patte 8 du support), DAT2 = D2 (GPIO3, patte 9 du support), DAT3 = D7 (GPIO44, CS) ; module alimenté en 3V3. Module modifié : piste reliant les pattes 8 et 9 coupée, résistances de tirage 10 kΩ vers 3,3 V ajoutées sur DAT2 et DAT3 (d'origine sur CLK, CMD, DAT0, DAT1).
-- Choix du S3 : sur le T8 S2, la SD en SPI n'est pas viable avec le Wi-Fi connecté, même sans aucun trafic : écritures arrêtées avant la fin (9 fichiers sur 20 ; 0 sur 20 sans Wi-Fi ; données écrites justes), tests du 2026-11-27 avec `testsd/` (`./run.sh <étape> <nom>`). À refaire sur la XIAO. Mémoire interne du S2 trop juste aussi pour la connexion chiffrée.
+- Choix du S3 : T8 S2 abandonné le 2026-12-26 : défaut électronique de la partie SD ; configuration limitée au S3.
 - LED orange intégrée sur GPIO21 (allumée à l'état bas).
 
 ## Matériel : LilyGO T-Dongle-S3-Plus (environnements `tdongle`, `tdongle_ota`), format clé, écran
@@ -59,13 +59,6 @@ Les fichiers de broderie sont déposés en FTP ou téléchargés depuis emblibra
   - Dossier : passage en mode WiFi ; l'écran « Mode Dossier » reste affiché jusqu'à la désactivation (à affiner à l'utilisation).
   Chaque écran est une image en mémoire, servie telle quelle à la page web.
 
-## Matériel : LilyGO T8 ESP32-S2 (V1.1, écran ST7789 1.14"), environnements `t8s2`, `ota`
-- ESP32-S2, 4 Mo flash, PSRAM 8 Mo, mono-cœur.
-- USB OTG natif sur GPIO19 (D-) / GPIO20 (D+) : mettre les interrupteurs DIP côté USB-C en position OTG (par défaut reliés au convertisseur USB-série).
-- Carte SD (SPI, pas de SDMMC sur le S2) : CS 10, MOSI 11, SCLK 12, MISO 13.
-- Écran ST7789 135×240 : CS 34, MOSI 35, SCLK 36, DC 37, RST 38, BL 33.
-- Référence de config PlatformIO fonctionnelle (écran) : dépôt `DrX7FFF/ESP32LilygoScreen` (`board = esp32-s2-saola-1`, framework arduino, TFT_eSPI).
-
 ## Brodeuse : Elna eXpressive 830 (équivalent Janome MC500E / elna 830E)
 - Fichiers lus : `.jef` uniquement.
 - Système de fichiers : FAT32.
@@ -74,7 +67,6 @@ Les fichiers de broderie sont déposés en FTP ou téléchargés depuis emblibra
 
 ## Contraintes
 - USB Full Speed : ~1 Mo/s max.
-- Pilote SPI de la SD (cœur Arduino, T8) : il range les données par mots de 4 octets ; une lecture en milieu de fichier vers une adresse non multiple de 4 fait planter la puce (LoadStoreAlignment, constaté le 2026-11-26). Lectures à position quelconque : depuis un début de secteur, par secteurs de 512 o, via un tampon aligné.
 - Le basculement WiFi → USB ne doit pas intervenir pendant une lecture de la brodeuse.
 
 ## Acquis (ne pas régresser)
@@ -118,6 +110,7 @@ Les fichiers de broderie sont déposés en FTP ou téléchargés depuis emblibra
 
 ## À faire
 ### À tester sur la carte
+- Achats : télécharger une commande (la lecture du ZIP est directe depuis le 2026-12-26, sans passage par secteurs alignés).
 - Bouton « Effacer la session » (Réglage > EmbLibrary, caché pendant une synchro) : efface les cookies de session emblibrary mémorisés, pour refaire les tests de connexion (2026-12-25).
 ### Page web
 - WebSocket (demande du 2026-12-26) : revoir les données échangées, à optimiser (aujourd'hui l'état complet est envoyé à chaque changement, relu toutes les 0,3 s).
