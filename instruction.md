@@ -84,6 +84,7 @@ Les fichiers de broderie sont déposés en FTP ou téléchargés depuis emblibra
   - Synchro : une ligne d'étape à la fois en langage courant (« connexion au site », « commande 2/3 », « terminé : 6 motifs »).
 
 ### Validé sur la carte (2026-12-26)
+- Achats : téléchargement d'une commande avec la lecture directe du ZIP (sans passage par secteurs alignés).
 - Pilote de l'écran T-Dongle : bibliothèque `adafruit/Adafruit ST7735 and ST7789 Library@1.12.0` (`INITR_MINI160x80_PLUGIN`), à la place de la copie du pilote LilyGO.
 - Écran T-Dongle (programmé du 2026-12-24 au 2026-12-26) ; images générées sur PC avec le code de l'écran tel quel : `testecran/run.sh` → `testecran/images/` (messages de la synchro simulés, nom et IP inventés) :
   - Écrans parcourus : titres « Achats... », « Partage... », « Partagé » (mode actif, sans texte dessous) ; « Appui long » retiré ; appui long de 3 s ; icônes réduites (diamètre 36 au lieu de 44) ; titres en helvB18 (police de secours helvB14 retirée, tous les titres tiennent : Partage... 112 px pour 113) ; texte dessous en helvR10.
@@ -110,7 +111,6 @@ Les fichiers de broderie sont déposés en FTP ou téléchargés depuis emblibra
 
 ## À faire
 ### À tester sur la carte
-- Achats : télécharger une commande (la lecture du ZIP est directe depuis le 2026-12-26, sans passage par secteurs alignés).
 - Bouton « Effacer la session » (Réglage > EmbLibrary, caché pendant une synchro) : efface les cookies de session emblibrary mémorisés, pour refaire les tests de connexion (2026-12-25).
 ### Page web
 - WebSocket (demande du 2026-12-26) : revoir les données échangées, à optimiser (aujourd'hui l'état complet est envoyé à chaque changement, relu toutes les 0,3 s).
